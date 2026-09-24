@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Download AETHER-OS for macOS, Windows and Linux</title>
+    <meta name="description" content="Download AETHER-OS, the local-first desktop app for notes, code and AI. Installers for macOS, Windows and Linux, first-launch steps for the unnotarized builds, checksums, system requirements and build-from-source instructions.">
+    <meta property="og:title" content="Download AETHER-OS">
+    <meta property="og:description" content="Installers for macOS, Windows and Linux, how to open the builds the first time, checksums and build-from-source steps.">
+    <meta name="twitter:title" content="Download AETHER-OS">
+    <meta name="twitter:description" content="Installers for macOS, Windows and Linux, how to open the builds the first time, checksums and build-from-source steps.">
+    <!--@include:head-->
+    <script type="module" src="/src/pages/download.ts"></script>
+  </head>
+  <body class="page-download">
+    <!--@include:nav-->
+
+    <main id="main">
+      <section class="dl-hero" aria-labelledby="dl-title">
+        <div class="container split-60 dl-hero-grid">
+          <div class="dl-hero-copy">
+            <p class="eyebrow">Download</p>
+            <h1 id="dl-title" class="h-display">Get AETHER-OS</h1>
+            <div class="release-status" id="status" data-release-status aria-live="polite">
+              <p class="status-line"><span class="status-dot" aria-hidden="true"></span><span>Checking GitHub for the latest release…</span></p>
+              <noscript><p>Installers are published on <a href="https://github.com/EkexDon/AETHER-OS/releases">GitHub Releases</a>.</p></noscript>
+            </div>
+          </div>
+          <aside class="recommend" aria-labelledby="recommend-title">
+            <p class="recommend-for" id="recommend-title" data-recommend-for>Recommended for this computer</p>
+            <div class="dl" data-download data-context="page">
+              <a class="btn btn-primary btn-lg btn-block" href="https://github.com/EkexDon/AETHER-OS/releases/latest" data-dl-button>
+                <svg class="btn-icon" width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v8m0 0 3-3m-3 3-3-3M3 13.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span data-dl-label>Download AETHER-OS</span>
+              </a>
+              <p class="dl-meta" data-dl-meta>Opens the latest release on GitHub.</p>
+              <p class="dl-alt" data-dl-alt hidden></p>
+              <div class="dl-after" data-dl-after hidden role="status"></div>
+            </div>
+            <p class="recommend-note">Not notarized or signed with a paid certificate yet, so the first launch takes one extra click. <a href="#first-launch">How to open it</a></p>
+          </aside>
+        </div>
+      </section>
+
+      <div class="container guide-layout">
+        <nav class="guide-toc" aria-label="On this page">
+          <p class="toc-title">On this page</p>
+          <ol class="toc-list">
+            <li><a href="#all">All downloads</a></li>
+            <li><a href="#first-launch">Install and first launch</a>
+              <ol>
+                <li><a href="#macos">macOS</a></li>
+                <li><a href="#windows">Windows</a></li>
+                <li><a href="#linux">Linux</a></li>
+              </ol>
+            </li>
+            <li><a href="#ollama">Local AI with Ollama</a></li>
+            <li><a href="#verify">Verify the download</a></li>
+            <li><a href="#requirements">System requirements</a></li>
+            <li><a href="#source">Build from source</a></li>
+            <li><a href="#uninstall">Update and uninstall</a></li>
+          </ol>
+        </nav>
+
+        <div class="guide-body">
+          <section class="guide-section" id="all" aria-labelledby="all-title">
+            <h2 id="all-title" class="h-section">All downloads</h2>
+            <div class="asset-groups" data-asset-table>
+              <p class="fine">Loading the file list from GitHub… If it does not appear, every installer is on the <a href="https://github.com/EkexDon/AETHER-OS/releases">releases page</a>.</p>
+            </div>
+          </section>
+
+          <section class="guide-section" id="first-launch" aria-labelledby="first-launch-title">
+            <h2 id="first-launch-title" class="h-section">Install and first launch</h2>
+            <p class="guide-intro">The builds are not notarized by Apple or signed with a paid code-signing certificate yet, so macOS and Windows stop the first start once. The steps below get you past it; after that AETHER-OS opens like any other app. The first start then shows a short setup wizard — vault, AI model, semantic search and a six-card tour of the key shortcuts. Every step can be skipped and re-run later from the launcher (<kbd class="keys keys-inline" data-shortcut="mod+k"><kbd>⌘</kbd><kbd>K</kbd></kbd> → “Help: run setup again”). The full guide, with troubleshooting and how to check the app's signature before you allow it, is <a href="{{docs}}docs/INSTALL.md" rel="noopener">docs/INSTALL.md</a>.</p>
+
+            <article class="os-guide" id="macos" aria-labelledby="macos-title" data-os="macos">
+              <header class="os-guide-head">
+                <h3 id="macos-title" class="h-small">macOS</h3>
+                <span class="os-guide-meta">macOS 12 or later · one universal app for Apple Silicon and Intel</span>
+              </header>
+              <ol class="steps">
+                <li>Open the downloaded <code>.dmg</code> and drag <strong>AETHER-OS</strong> onto <strong>Applications</strong>. Eject the disk image.</li>
+                <li>Start AETHER-OS from Applications, Launchpad or Spotlight. <strong>The first start is blocked once:</strong> the app is signed ad hoc but not notarized (that needs a paid Apple Developer ID), so macOS says it “could not verify AETHER-OS is free of malware”.</li>
+                <li>
+                  Allow it once:
+                  <ul>
+                    <li><strong>macOS 15 Sequoia and later:</strong> click <strong>Done</strong>, open <strong>System Settings → Privacy &amp; Security</strong>, scroll to <em>Security</em> and click <strong>Open Anyway</strong> next to “AETHER-OS was blocked…” (the button stays there for about an hour after the blocked start). Confirm the dialog that follows with <strong>Open Anyway</strong> and your password or Touch ID.</li>
+                    <li><strong>macOS 12–14:</strong> right-click (Control-click) AETHER-OS in Applications → <strong>Open</strong> → <strong>Open</strong>.</li>
+                    <li><strong>Terminal alternative (any version):</strong> remove the quarantine flag once, then open the app normally.
+                      <div class="code-block"><pre class="code"><code>xattr -cr /Applications/AETHER-OS.app</code></pre></div>
+                    </li>
+                  </ul>
+                </li>
+              </ol>
+              <ul class="fine os-guide-note os-guide-list">
+                <li>macOS remembers the decision for this copy of the app. A new version you download is quarantined again, so after each update you allow it once more.</li>
+                <li><strong>“AETHER-OS is damaged and can't be opened”?</strong> The quarantine flag is stuck: run the <code>xattr -cr</code> command above, then open it again.</li>
+                <li><strong>Privacy prompts:</strong> when the setup wizard looks for existing vaults, or you open a vault or project in <em>Documents</em>, <em>Desktop</em> or <em>Downloads</em>, macOS asks once whether AETHER-OS may access that folder — allow it for the folders your notes and projects live in. Calendar reminders ask for permission to show notifications.</li>
+              </ul>
+            </article>
+
+            <article class="os-guide" id="windows" aria-labelledby="windows-title" data-os="windows">
+              <header class="os-guide-head">
+                <h3 id="windows-title" class="h-small">Windows</h3>
+                <span class="os-guide-meta">Windows 10 or 11 · x64</span>
+              </header>
+              <ol class="steps">
+                <li>Run the <code>AETHER-OS_…_x64-setup.exe</code> installer.</li>
+                <li>If SmartScreen shows <em>“Windows protected your PC”</em>, click <strong>More info → Run anyway</strong>. The installer is not signed with a paid code-signing certificate, so SmartScreen does not know it yet.</li>
+                <li>The installer puts the app into <code>%LOCALAPPDATA%\AETHER-OS</code> — no admin rights needed — adds a <strong>Start menu</strong> entry and offers a desktop shortcut on the last page.</li>
+              </ol>
+              <ul class="fine os-guide-note os-guide-list">
+                <li>AETHER-OS renders its UI with Microsoft Edge <strong>WebView2</strong>, which Windows 11 and current Windows 10 already include. If it is missing, the installer downloads and installs it silently — this one step needs an internet connection.</li>
+                <li>Prefer a per-machine install (for all users, in <code>Program Files</code>)? Use the <code>.msi</code> instead; it needs administrator rights.</li>
+              </ul>
+            </article>
+
+            <article class="os-guide" id="linux" aria-labelledby="linux-title" data-os="linux">
+              <header class="os-guide-head">
+                <h3 id="linux-title" class="h-small">Linux</h3>
+                <span class="os-guide-meta">x86_64 · AppImage, .deb or .rpm</span>
+              </header>
+              <ol class="steps">
+                <li>
+                  <strong>AppImage</strong> (any distribution): make it executable and run it.
+                  <div class="code-block"><pre class="code"><code>chmod +x AETHER-OS_*_amd64.AppImage
+./AETHER-OS_*_amd64.AppImage</code></pre></div>
+                  <p class="step-more">AppImages need FUSE 2, which Ubuntu 22.04 and later do not install by default:</p>
+                  <p class="code-label">Ubuntu 22.04, Debian 12</p>
+                  <div class="code-block"><pre class="code"><code>sudo apt install libfuse2</code></pre></div>
+                  <p class="code-label">Ubuntu 24.04 and later</p>
+                  <div class="code-block"><pre class="code"><code>sudo apt install libfuse2t64</code></pre></div>
+                  <p class="step-more">Without FUSE you can still start it with <code>--appimage-extract-and-run</code>. For a menu entry, use a helper such as AppImageLauncher or Gear Lever, or install the <code>.deb</code> / <code>.rpm</code> instead.</p>
+                </li>
+                <li>
+                  <strong>Debian, Ubuntu and derivatives</strong> (<code>.deb</code>): <code>apt</code> pulls in WebKitGTK 4.1 and the other libraries the app needs.
+                  <div class="code-block"><pre class="code"><code>sudo apt install ./AETHER-OS_*_amd64.deb</code></pre></div>
+                  <p class="step-more">Start <strong>AETHER-OS</strong> from the application menu (the command is <code>aether-core</code>).</p>
+                </li>
+                <li>
+                  <strong>Fedora and openSUSE</strong> (<code>.rpm</code>):
+                  <p class="code-label">Fedora</p>
+                  <div class="code-block"><pre class="code"><code>sudo dnf install ./AETHER-OS-*.x86_64.rpm</code></pre></div>
+                  <p class="code-label">openSUSE</p>
+                  <div class="code-block"><pre class="code"><code>sudo zypper install ./AETHER-OS-*.x86_64.rpm</code></pre></div>
+                </li>
+              </ol>
+              <ul class="fine os-guide-note os-guide-list">
+                <li><strong>Blank window?</strong> WebKitGTK's DMA-BUF renderer can show an empty window, mostly with the proprietary NVIDIA driver on Wayland. AETHER-OS turns that renderer off by itself when the NVIDIA driver is loaded; on other GPUs with the same symptom, start it once with <code>WEBKIT_DISABLE_DMABUF_RENDERER=1 aether-core</code> (or the AppImage path).</li>
+                <li><strong>System-wide launcher shortcut:</strong> the global shortcut (default Alt+Space) uses X11 key grabs, so on a pure Wayland session it may not fire outside the app. Ctrl+K inside the app always works, and the shortcut can be changed or switched off in Settings → Search.</li>
+              </ul>
+            </article>
+          </section>
+
+          <section class="guide-section" id="ollama" aria-labelledby="ollama-title">
+            <h2 id="ollama-title" class="h-section">Local AI with Ollama <span class="badge">optional</span></h2>
+            <p class="guide-intro">AETHER-OS works without any AI: notes, search, the IDE, terminal, calendar and tasks need no model. For the local agent, chat with your notes and semantic search, install Ollama — or use a cloud model through an OpenRouter key.</p>
+            <ol class="steps">
+              <li>
+                Install Ollama: on macOS the app from <a href="https://ollama.com/download" rel="noopener">ollama.com</a> or <code>brew install ollama</code>; on Windows the installer from the same page; on Linux:
+                <div class="code-block"><pre class="code"><code>curl -fsSL https://ollama.com/install.sh | sh</code></pre></div>
+              </li>
+              <li>Start Ollama — the desktop app, or <code>ollama serve</code>. AETHER-OS talks to it only at <code>http://localhost:11434</code>.</li>
+              <li>
+                Let the setup wizard (or Settings → AI Providers) do the rest: it recommends a chat model for your memory size and downloads it with a progress bar — <code>llama3.2:1b</code> under 8 GB, <code>llama3.2:3b</code> for 8–16 GB, <code>qwen2.5:7b</code> for 16–32 GB, <code>qwen2.5:14b</code> for 32 GB and more — then fetches the <code>nomic-embed-text</code> embedding model (about 0.27 GB) and indexes your vault for semantic search. By hand:
+                <div class="code-block"><pre class="code"><code>ollama pull llama3.2:3b
+ollama pull nomic-embed-text</code></pre></div>
+              </li>
+              <li>Prefer a cloud model? Paste an OpenRouter key in the wizard or in <strong>Settings → AI Providers</strong>. It is stored in the app data folder on this machine, never in the webview or the vault.</li>
+            </ol>
+          </section>
+
+          <section class="guide-section" id="verify" aria-labelledby="verify-title">
+            <h2 id="verify-title" class="h-section">Verify the download</h2>
+            <p class="guide-intro">Every release ships a <code>SHA256SUMS.txt</code>, and GitHub records a SHA-256 digest for each file — the list above shows it. Put <code>SHA256SUMS.txt</code> next to the downloaded file and run, in that folder:</p>
+            <p class="code-label">macOS</p>
+            <div class="code-block"><pre class="code"><code>shasum -a 256 -c SHA256SUMS.txt --ignore-missing</code></pre></div>
+            <p class="code-label">Linux</p>
+            <div class="code-block"><pre class="code"><code>sha256sum -c SHA256SUMS.txt --ignore-missing</code></pre></div>
+            <p class="code-label">Windows (PowerShell)</p>
+            <div class="code-block"><pre class="code"><code>Get-FileHash .\AETHER-OS_*_x64-setup.exe</code></pre></div>
+            <p class="fine">On macOS and Linux the line for your file must end in <code>OK</code>; on Windows the printed hash must match the file's line in <code>SHA256SUMS.txt</code>.</p>
+          </section>
+
+          <section class="guide-section" id="requirements" aria-labelledby="req-title">
+            <h2 id="req-title" class="h-section">System requirements</h2>
+            <dl class="req-table">
+              <div><dt>macOS</dt><dd>macOS 12 Monterey or later, Apple Silicon or Intel — one universal app.</dd></div>
+              <div><dt>Windows</dt><dd>Windows 10 or 11, x64, with WebView2 — installed automatically when missing.</dd></div>
+              <div><dt>Linux</dt><dd>x86_64 with glibc 2.35 or newer: Ubuntu 22.04+, Debian 12+, Mint 21+; Fedora and openSUSE with WebKitGTK 4.1 from the distribution. RHEL 9 and its rebuilds ship glibc 2.34 and are not supported.</dd></div>
+              <div><dt>ARM</dt><dd>No ARM builds for Windows or Linux yet — <a href="#source">build from source</a> there.</dd></div>
+              <div><dt>Local AI</dt><dd>Optional. Ollama plus a model that fits your memory (the wizard picks one).</dd></div>
+            </dl>
+          </section>
+
+          <section class="guide-section" id="source" aria-labelledby="source-title">
+            <h2 id="source-title" class="h-section">Build from source</h2>
+            <p class="guide-intro">The source is on <a href="https://github.com/EkexDon/AETHER-OS" rel="noopener">GitHub</a>. You need Rust (stable), Node.js 20 or newer and your platform's Tauri prerequisites.</p>
+            <p class="code-label">Rust, if you do not have it</p>
+            <div class="code-block"><pre class="code"><code>curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</code></pre></div>
+            <p class="code-label">macOS</p>
+            <div class="code-block"><pre class="code"><code>xcode-select --install</code></pre></div>
+            <p class="code-label">Debian / Ubuntu</p>
+            <div class="code-block"><pre class="code"><code>sudo apt install build-essential pkg-config libssl-dev libxdo-dev \
+  libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf</code></pre></div>
+            <p class="code-label">Windows</p>
+            <p class="fine">Microsoft C++ Build Tools (“Desktop development with C++”) and WebView2.</p>
+            <p class="code-label">Then</p>
+            <div class="code-block"><pre class="code"><code>git clone https://github.com/EkexDon/AETHER-OS.git
+cd AETHER-OS
+npm install
+npx tauri icon src-tauri/icons/icon.svg   # once after a fresh clone
+npm run app                               # tauri dev: Vite + the Rust shell</code></pre></div>
+            <p class="fine"><code>npm run app:build</code> builds the installers into <code>src-tauri/target/release/bundle/</code>. Just want to look around? <code>npm run dev:mock</code> runs the whole interface in a browser at <code>http://127.0.0.1:1420</code> against a mock backend with a demo vault — no Rust, no Ollama.</p>
+          </section>
+
+          <section class="guide-section" id="uninstall" aria-labelledby="uninstall-title">
+            <h2 id="uninstall-title" class="h-section">Update and uninstall</h2>
+            <p class="guide-intro" id="update"><strong>Updating:</strong> Settings → Updates checks GitHub for a newer published release and links to it. Download the new installer and install it over the old version — on macOS drag the new app into Applications and choose <em>Replace</em>. Your vault and app data are kept.</p>
+            <p class="guide-intro"><strong>Uninstalling</strong> never touches your vault. App data (settings, indexes, memory, chats, calendar, tasks, clipboard, plugins, logs) stays in its own folders until you delete them:</p>
+            <dl class="req-table">
+              <div><dt>macOS</dt><dd>Quit AETHER-OS and move <code>/Applications/AETHER-OS.app</code> to the Trash. Data: <code>~/Library/Application Support/com.ekin.aetheros</code>, <code>~/Library/WebKit/com.ekin.aetheros</code> and <code>~/Library/Caches/com.ekin.aetheros</code>.</dd></div>
+              <div><dt>Windows</dt><dd><strong>Settings → Apps → Installed apps → AETHER-OS → Uninstall</strong>; tick <em>Delete the application data</em> to also remove <code>%APPDATA%\com.ekin.aetheros</code> and <code>%LOCALAPPDATA%\com.ekin.aetheros</code>.</dd></div>
+              <div><dt>Linux</dt><dd><code>sudo apt remove aether-os</code> (deb), <code>sudo dnf remove aether-os</code> (rpm), or delete the AppImage. Data: <code>~/.local/share/com.ekin.aetheros</code> — it also holds the webview storage.</dd></div>
+            </dl>
+            <p class="fine"><strong>Settings → Data &amp; Privacy</strong> shows these folders with their sizes, opens them, and can reset the app data — the folder is moved aside, never deleted, and the vault is never touched.</p>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!--@include:footer-->
+    <!--@include:palette-->
+  </body>
+</html>

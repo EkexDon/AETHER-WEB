@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>AETHER-OS — notes, code and a local AI in one desktop app</title>
+    <meta name="description" content="AETHER-OS is a local-first personal operating system: a Markdown vault and editor, launcher, IDE, terminal, calendar, tasks and an AI agent that runs on Ollama — one keyboard-first app for macOS, Windows and Linux.">
+    <meta property="og:title" content="AETHER-OS — everything you think and build, on your machine">
+    <meta property="og:description" content="Notes, search, IDE, terminal, calendar, tasks and a local AI agent in one keyboard-first desktop app. Plain Markdown, no account, no telemetry.">
+    <meta name="twitter:title" content="AETHER-OS — everything you think and build, on your machine">
+    <meta name="twitter:description" content="Notes, search, IDE, terminal, calendar, tasks and a local AI agent in one keyboard-first desktop app. Plain Markdown, no account, no telemetry.">
+    <!--@include:head-->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "AETHER-OS",
+        "softwareVersion": "{{version}}",
+        "operatingSystem": "macOS, Windows, Linux",
+        "applicationCategory": "ProductivityApplication",
+        "description": "A local-first personal operating system for notes, code and AI.",
+        "url": "{{site_url}}",
+        "downloadUrl": "{{site_url}}download/",
+        "image": "{{site_url}}og-image.png"
+      }
+    </script>
+    <script type="module" src="/src/pages/home.ts"></script>
+  </head>
+  <body class="page-home">
+    <!--@include:nav-->
+
+    <main id="main">
+      <!-- ── Hero ─────────────────────────────────────────────── -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-texture" aria-hidden="true"></div>
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <p class="hero-kicker"><span class="badge badge-accent">v{{version}}</span><span>Local-first desktop app for macOS, Windows and Linux</span></p>
+            <h1 id="hero-title" class="h-hero">Everything you think and build, on your machine.</h1>
+            <p class="hero-lede">Notes, search, an IDE and terminal, calendar, tasks and an AI agent — one keyboard-first app. Your notes stay plain Markdown in a folder you choose. No account, no telemetry.</p>
+
+            <div class="dl" data-download data-context="hero">
+              <a class="btn btn-primary btn-lg" href="{{base}}download/" data-dl-button>
+                <svg class="btn-icon" width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v8m0 0 3-3m-3 3-3-3M3 13.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span data-dl-label>Download AETHER-OS</span>
+              </a>
+              <p class="dl-meta" data-dl-meta>macOS 12+, Windows 10+ and Linux.</p>
+              <p class="dl-alt" data-dl-alt hidden></p>
+              <a class="link-quiet dl-secondary" href="{{base}}download/">All platforms, checksums and source <span aria-hidden="true">→</span></a>
+              <div class="dl-after" data-dl-after hidden role="status"></div>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <!--@fragment:hero-media-->
+          </div>
+        </div>
+        <div class="container hero-foot">
+          <ul class="hero-facts" aria-label="At a glance">
+            <li><span class="fact-k">Vault</span><span>plain <code>.md</code> files in a folder you pick</span></li>
+            <li><span class="fact-k">AI</span><span>Ollama on this machine, or OpenRouter if you choose</span></li>
+            <li><span class="fact-k">Shell</span><span>Tauri 2 and Rust — not Electron</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!--@fragment:trailer-->
+
+      <!-- ── What's inside ────────────────────────────────────── -->
+      <section class="section section-lg inside" id="inside" aria-labelledby="inside-title">
+        <div class="container">
+          <header class="section-head split-65">
+            <div>
+              <p class="eyebrow">What's inside</p>
+              <h2 id="inside-title" class="h-display">Nineteen workspaces, one shortcut away.</h2>
+            </div>
+            <p class="lede">Notes like Obsidian, a launcher like Raycast, the VS Code editor, a real terminal, boards, a calendar and an agent that has read your vault — designed as one product instead of eight.</p>
+          </header>
+
+          <!--@fragment:tour-->
+
+          <div class="ws-index" aria-labelledby="ws-title">
+            <div class="ws-intro">
+              <h3 id="ws-title" class="h-small">All nineteen, grouped like the navigation rail</h3>
+              <p><kbd class="keys keys-inline" data-shortcut="mod+1" data-range="1–9"><kbd>⌘</kbd><kbd>1–9</kbd></kbd> jump to the first nine; every one is also “Go to …” in the launcher.</p>
+            </div>
+            <div class="ws-groups">
+              <!--@fragment:workspaces-->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Local-first ──────────────────────────────────────── -->
+      <section class="section section-md local" id="local-first" aria-labelledby="local-title">
+        <div class="container split-60 local-grid">
+          <div class="local-copy">
+            <p class="eyebrow">Local-first</p>
+            <h2 id="local-title" class="h-display">Your notes are files. Your computer is the server.</h2>
+            <p class="lede">The vault is a folder of plain Markdown you choose — Obsidian opens the same files. Every save becomes a version in a normal Git repository inside it. Everything else stays in the app's data folder on this machine.</p>
+            <dl class="data-table">
+              <div><dt>Your notes</dt><dd>the folder you choose <span class="dim">— plain <code>.md</code></span></dd></div>
+              <div><dt>Every version</dt><dd><code>&lt;vault&gt;/.git</code> <span class="dim">— diff and restore any save</span></dd></div>
+              <div><dt>Deleted notes</dt><dd><code>&lt;vault&gt;/.trash/</code> <span class="dim">— moved, never erased</span></dd></div>
+              <div><dt>Memory, chats, calendar, tasks, clipboard, index</dt><dd>the app data folder <span class="dim">— on this machine</span></dd></div>
+              <div><dt>OpenRouter key</dt><dd>the app data folder <span class="dim">— never the webview or the vault</span></dd></div>
+            </dl>
+          </div>
+          <aside class="netlog" aria-labelledby="netlog-title">
+            <div class="netlog-head">
+              <span class="netlog-dot" aria-hidden="true"></span>
+              <h3 id="netlog-title">Everywhere it connects to</h3>
+            </div>
+            <ul class="netlog-list">
+              <li><code>localhost:11434</code><span>Ollama — your local models</span></li>
+              <li><code>openrouter.ai</code><span>only when you pick a cloud model</span></li>
+              <li><code>api.github.com</code><span>the update check — when you ask, or daily if you opt in</span></li>
+              <li><code>pages you clip or open</code><span>your call, every time</span></li>
+              <li><code>hosts you grant a plugin</code><span>one exact HTTPS host per permission</span></li>
+            </ul>
+            <p class="netlog-foot">No telemetry. No account. Crash reports stay on disk.</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ── Keyboard ─────────────────────────────────────────── -->
+      <section class="section section-lg keyboard" id="keyboard" aria-labelledby="keyboard-title">
+        <div class="container split-40 keyboard-grid">
+          <div class="keyboard-copy">
+            <p class="eyebrow">Keyboard-first</p>
+            <h2 id="keyboard-title" class="h-display">Two keystrokes to anything.</h2>
+            <p class="lede">Every primary action is a command with a shortcut, so it shows up in the launcher, the shortcuts overlay and Settings → Shortcuts — searchable, and exportable as a Markdown cheat sheet.</p>
+            <p class="keyboard-try" data-keyboard-hint>Try it on this page: <kbd class="keys keys-inline" data-shortcut="mod+k"><kbd>⌘</kbd><kbd>K</kbd></kbd> opens a launcher for this site, <kbd class="keys keys-inline" data-shortcut="mod+shift+l"><kbd>⇧</kbd><kbd>⌘</kbd><kbd>L</kbd></kbd> switches the theme.</p>
+          </div>
+          <div class="keyboard-panel">
+            <!--@fragment:shortcuts-->
+          </div>
+        </div>
+      </section>
+
+      <!-- ── AI ───────────────────────────────────────────────── -->
+      <section class="section section-md ai" id="ai" aria-labelledby="ai-title">
+        <div class="container split-60 ai-grid">
+          <figure class="ai-visual">
+            <div class="window window-flat">
+              <div class="window-bar" aria-hidden="true"><span class="window-lights"><i></i><i></i><i></i></span><span class="window-title">AETHER-OS — Approve agent action</span></div>
+              <div class="window-body media media-zoom" style="aspect-ratio: 1440 / 900"><!--@fragment:screen:agent-approval--></div>
+            </div>
+            <figcaption>A shell command waits in the approval dialog, with the resolved command, its folder and a warning.</figcaption>
+          </figure>
+          <div class="ai-copy">
+            <p class="eyebrow">AI agent</p>
+            <h2 id="ai-title" class="h-display">Knows your notes. Asks before it acts.</h2>
+            <p class="lede">Answers stream in, grounded in all notes, a subset you pick, or the open note and its related ones, plus the facts you asked it to remember. It runs on Ollama on your machine by default; add an OpenRouter key for Claude, GPT, Gemini, Qwen or Llama.</p>
+            <ol class="tiers">
+              <li class="tier tier-safe">
+                <span class="tier-label">Runs right away</span>
+                <span class="tier-what">Create and append notes, write to the daily note, remember facts, save answers, open and clip URLs, create events and tasks.</span>
+              </li>
+              <li class="tier tier-confirm">
+                <span class="tier-label">Asks first</span>
+                <span class="tier-what">Move notes, commit in a project, tick a note task, update events.</span>
+              </li>
+              <li class="tier tier-danger">
+                <span class="tier-label">Asks first, flagged</span>
+                <span class="tier-what">Run a shell command, delete a note, delete an event.</span>
+              </li>
+            </ol>
+            <p class="fine">Every executed or denied action goes to a local audit log. Deleted notes land in <code>.trash/</code>. Long chats are compacted into a summary instead of overflowing the model.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Plugins + Sync ───────────────────────────────────── -->
+      <section class="section section-sm extend" id="plugins" aria-label="Plugins and sync">
+        <div class="container split-40 extend-grid">
+          <article class="extend-card plugins-card" aria-labelledby="plugins-title">
+            <p class="eyebrow">Plugins</p>
+            <h2 id="plugins-title" class="h-card">Extensible, on a short leash.</h2>
+            <p>A plugin is a folder with a <code>manifest.json</code> and one ES module. It runs in its own Web Worker — no DOM, no network or storage of its own — and gets only the permissions it asks for and you grant, checked in the app and again in Rust.</p>
+            <pre class="code" aria-label="Example manifest.json"><code><span class="c-p">{</span>
+  <span class="c-k">"id"</span>: <span class="c-s">"com.example.hello"</span>,
+  <span class="c-k">"name"</span>: <span class="c-s">"Hello"</span>,
+  <span class="c-k">"version"</span>: <span class="c-s">"1.0.0"</span>,
+  <span class="c-k">"main"</span>: <span class="c-s">"main.js"</span>,
+  <span class="c-k">"permissions"</span>: [
+    <span class="c-s">"vault:read"</span>,
+    <span class="c-s">"ui:commands"</span>
+  ]
+<span class="c-p">}</span></code></pre>
+            <p class="fine">Word Count, Daily Review and Random Note ship as examples. <a href="{{docs}}docs/PLUGIN-API.md" rel="noopener">Plugin API</a></p>
+          </article>
+          <article class="extend-card sync-card" id="sync" aria-labelledby="sync-title">
+            <p class="eyebrow">Sync &amp; backup</p>
+            <h2 id="sync-title" class="h-card">Sync without a server. Encrypted before it leaves.</h2>
+            <p>Point every device at a folder you already sync — iCloud Drive, Dropbox, Syncthing, a NAS, a USB stick. AETHER-OS writes only encrypted, content-addressed blobs there, so the sync tool never sees a file name or a word of your notes.</p>
+            <div class="sync-diagram" aria-hidden="true">
+              <div class="sync-device"><span class="sync-label">Laptop</span><span class="sync-files">Daily/2026-09-24.md<br>Projects/Roadmap.md</span></div>
+              <div class="sync-pipe"><span></span></div>
+              <div class="sync-folder">
+                <span class="sync-label">Your sync folder</span>
+                <span class="sync-blobs">3f9a0c…e1<br>b72d44…09<br>0ce1f8…7a</span>
+              </div>
+              <div class="sync-pipe"><span></span></div>
+              <div class="sync-device"><span class="sync-label">Desktop</span><span class="sync-files">Daily/2026-09-24.md<br>Projects/Roadmap.md</span></div>
+            </div>
+            <ul class="chips" aria-label="Cryptography">
+              <li>Argon2id key derivation</li>
+              <li>AES-256-GCM per object</li>
+              <li>keyed BLAKE3 names</li>
+            </ul>
+            <p class="fine">No account and no relay. Concurrent edits become conflict copies you resolve side by side; backups are encrypted, verifiable <code>.aetherbak</code> archives. There is no passphrase reset — and no mobile app yet.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ── Numbers ──────────────────────────────────────────── -->
+      <section class="section section-md numbers" aria-labelledby="numbers-title">
+        <div class="container numbers-grid">
+          <div class="numbers-head">
+            <p class="eyebrow">Under the hood</p>
+            <h2 id="numbers-title" class="h-display">Built to be checked.</h2>
+            <p class="fine">Counted in the v{{version}} source. Rust for everything privileged, React and TypeScript for the interface.</p>
+          </div>
+          <dl class="stats">
+            <div class="stat stat-lead"><dt>workspaces in four groups</dt><dd>19</dd></div>
+            <div class="stat"><dt>backend commands, each with a mock for the browser preview</dt><dd>237</dd></div>
+            <div class="stat"><dt>Rust tests, including crypto test vectors</dt><dd>693</dd></div>
+            <div class="stat"><dt>frontend tests across 153 files</dt><dd>1,435</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- ── Download band ────────────────────────────────────── -->
+      <section class="section cta" id="get" aria-labelledby="cta-title">
+        <div class="container cta-grid">
+          <div class="cta-copy">
+            <h2 id="cta-title" class="h-display">Your notes stay yours, even if you leave.</h2>
+            <p class="lede">They are plain Markdown in a folder you choose. Install AETHER-OS, point it at that folder, and every note is still a file you can open anywhere, with or without it.</p>
+          </div>
+          <div class="cta-action">
+            <div class="dl" data-download data-context="band">
+              <a class="btn btn-primary btn-lg" href="{{base}}download/" data-dl-button>
+                <svg class="btn-icon" width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v8m0 0 3-3m-3 3-3-3M3 13.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span data-dl-label>Download AETHER-OS</span>
+              </a>
+              <p class="dl-meta" data-dl-meta>macOS 12+, Windows 10+ and Linux.</p>
+              <p class="dl-alt" data-dl-alt hidden></p>
+              <div class="dl-after" data-dl-after hidden role="status"></div>
+            </div>
+            <ul class="platform-links" aria-label="Other platforms">
+              <li><a href="{{base}}download/#macos">macOS</a></li>
+              <li><a href="{{base}}download/#windows">Windows</a></li>
+              <li><a href="{{base}}download/#linux">Linux</a></li>
+              <li><a href="{{base}}download/#source">Build from source</a></li>
+            </ul>
+            <p class="fine cta-note">The builds are not notarized or signed with a paid certificate yet, so the first launch takes one extra click. <a href="{{base}}download/#first-launch">Here is how</a>.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!--@include:footer-->
+    <!--@include:palette-->
+  </body>
+</html>

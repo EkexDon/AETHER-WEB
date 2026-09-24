@@ -1,0 +1,14 @@
+{
+  "name": "aether-os-trailer",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Records the AETHER-OS product trailer, hero loop, GIF and feature clips from the app's mock mode.",
+  "scripts": {
+    "record": "node scripts/record.mjs",
+    "render": "node scripts/render.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}

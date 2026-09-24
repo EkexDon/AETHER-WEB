@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AETHER-OS social card</title>
+<style>
+  @font-face { font-family: "Plex"; src: url("{{fonts}}/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 100 700; }
+  @font-face { font-family: "Mono"; src: url("{{fonts}}/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    background: #131312;
+    color: #ecebe6;
+    font-family: "Plex", sans-serif;
+    position: relative;
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(236, 232, 222, 0.07) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(100deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.2) 60%);
+  }
+  .copy { position: absolute; left: 72px; top: 76px; width: 520px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 22px; letter-spacing: -0.01em; }
+  .brand svg { color: #3fb0a3; }
+  .badge { margin-left: 6px; font-family: "Mono", monospace; font-size: 15px; font-weight: 500; color: #5cc2b5; border: 1px solid rgba(63,176,163,0.42); border-radius: 4px; padding: 2px 7px; }
+  h1 { margin: 58px 0 0; font-size: 60px; line-height: 1.02; letter-spacing: -0.045em; font-weight: 600; }
+  p { margin: 26px 0 0; font-size: 22px; line-height: 1.45; color: #adaba3; letter-spacing: -0.005em; }
+  .platforms { position: absolute; left: 72px; bottom: 64px; font-family: "Mono", monospace; font-size: 15px; color: #918f87; letter-spacing: 0.02em; }
+  .window {
+    position: absolute; left: 640px; top: 96px; width: 900px;
+    border-radius: 12px; overflow: hidden; background: #181817;
+    box-shadow: 0 0 0 1px rgba(236,232,222,0.1), 0 2px 4px rgba(10,9,8,0.4), 0 24px 48px -12px rgba(10,9,8,0.7), 0 60px 120px -30px rgba(10,9,8,0.8);
+  }
+  .bar { height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-bottom: 1px solid rgba(236,232,222,0.06); }
+  .bar i { width: 11px; height: 11px; border-radius: 50%; background: #3a3936; display: block; }
+  .window img { display: block; width: 100%; }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="copy">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.2 12.4 8 3.6l3.8 8.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="8" cy="9.6" rx="6.6" ry="2.5" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2"/></svg>
+      AETHER-OS <span class="badge">v0.2.0</span>
+    </div>
+    <h1>Everything you think and build, on your machine.</h1>
+    <p>Notes, search, IDE, terminal, tasks and a local AI agent — one keyboard-first desktop app.</p>
+  </div>
+  <div class="platforms">macOS · Windows · Linux — local-first, no account</div>
+  <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="{{screen}}" alt=""></div>
+</body>
+</html>

@@ -1,0 +1,66 @@
+# Build the site and publish it with GitHub Pages.
+# One-time setup: repository Settings → Pages → Source: "GitHub Actions".
+# configure-pages reports the site's URL and base path (e.g. /AETHER-WEB for
+# a project site, empty for a custom domain), so links, canonical URLs, Open
+# Graph images and the sitemap are always right.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - run: npm ci
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Unit tests
+        run: npx vitest run
+
+      - name: Build
+        run: npx vite build
+        env:
+          SITE_BASE: ${{ steps.pages.outputs.base_path }}/
+          SITE_URL: ${{ steps.pages.outputs.base_url }}/
+
+      - name: The dev-only release fixture is not shipped
+        # Installer URLs only ever come from the GitHub API; a hard-coded one means the fixture leaked.
+        run: "! grep -rq 'releases/download/' dist/assets"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,17 @@
+<dialog class="palette" data-palette aria-labelledby="palette-title">
+      <form class="palette-box" method="dialog" data-palette-form>
+        <h2 id="palette-title" class="sr-only">Site launcher</h2>
+        <div class="palette-input-row">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <input class="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" aria-label="Search this site" placeholder="Jump to a section, a page or an action…" autocomplete="off" spellcheck="false" data-palette-input>
+          <kbd class="keys"><kbd>Esc</kbd></kbd>
+        </div>
+        <ul class="palette-list" id="palette-list" role="listbox" aria-label="Results" data-palette-list></ul>
+        <p class="palette-empty" data-palette-empty hidden>Nothing here matches. The real launcher also searches your notes, files, apps and clipboard.</p>
+        <div class="palette-foot" aria-hidden="true">
+          <span><kbd class="keys"><kbd>↑</kbd><kbd>↓</kbd></kbd> Navigate</span>
+          <span><kbd class="keys"><kbd>↵</kbd></kbd> Open</span>
+          <span class="palette-foot-note">A small taste of ⌘K in the app</span>
+        </div>
+      </form>
+    </dialog>

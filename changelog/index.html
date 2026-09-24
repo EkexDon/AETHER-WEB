@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Changelog — AETHER-OS</title>
+    <meta name="description" content="Every notable change to AETHER-OS, version by version: design system, launcher, note history, note tasks, plugins, encrypted sync, export and more.">
+    <meta property="og:title" content="AETHER-OS changelog">
+    <meta property="og:description" content="Every notable change to AETHER-OS, version by version.">
+    <meta name="twitter:title" content="AETHER-OS changelog">
+    <meta name="twitter:description" content="Every notable change to AETHER-OS, version by version.">
+    <!--@include:head-->
+    <script type="module" src="/src/pages/changelog.ts"></script>
+  </head>
+  <body class="page-changelog">
+    <!--@include:nav-->
+
+    <main id="main">
+      <div class="container guide-layout changelog-layout">
+        <nav class="guide-toc" aria-label="Versions">
+          <p class="toc-title">Versions</p>
+          <!--@fragment:changelog-toc-->
+          <p class="fine toc-foot">The same notes appear in the app's “What's new” dialog after an update.</p>
+        </nav>
+        <div class="guide-body prose">
+          <header class="changelog-head">
+            <p class="eyebrow">Changelog</p>
+            <h1 class="h-display">What changed, and when.</h1>
+            <p class="lede">Kept in the <a href="{{docs}}CHANGELOG.md" rel="noopener">repository</a> in Keep a Changelog format; versions follow semantic versioning.</p>
+          </header>
+          <!--@fragment:changelog-->
+        </div>
+      </div>
+    </main>
+
+    <!--@include:footer-->
+    <!--@include:palette-->
+  </body>
+</html>

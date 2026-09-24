@@ -1,0 +1,98 @@
+/* Title and outro cards for the trailer. Rendered at 1440×900 CSS px, 2x. */
+@font-face {
+  font-family: "IBM Plex Sans Variable";
+  src: url("fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  src: url("fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  --bg: #131312;
+  --surface: #181817;
+  --fg: #ecebe6;
+  --fg-2: #adaba3;
+  --fg-3: #918f87;
+  --line: rgba(236, 235, 230, 0.08);
+  --accent: #3fb0a3;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1440px; height: 900px; overflow: hidden; background: var(--bg); color: var(--fg); }
+body { font-family: "IBM Plex Sans Variable", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+
+.stage { position: absolute; inset: 0; }
+
+/* Hairline sketch of the app shell on the right: titlebar, rail, sidebar, panel, status bar. */
+.shell {
+  position: absolute; right: -120px; top: 132px; width: 640px; height: 520px;
+  border: 1px solid var(--line); border-radius: 16px; opacity: 0;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.02) inset, 0 2px 6px rgba(0, 0, 0, 0.18), 0 22px 56px rgba(0, 0, 0, 0.22);
+  background: linear-gradient(var(--line), var(--line)) 0 38px / 100% 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) 52px 38px / 1px 100% no-repeat,
+    linear-gradient(var(--line), var(--line)) 222px 38px / 1px 100% no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 calc(100% - 26px) / 100% 1px no-repeat,
+    var(--surface);
+}
+.shell .row { position: absolute; left: 244px; height: 10px; border-radius: 4px; background: rgba(236, 235, 230, 0.06); }
+.shell .row.accent { background: rgba(63, 176, 163, 0.55); }
+.shell .dot { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: rgba(236, 235, 230, 0.10); }
+
+/* The real app, peeking in from the right edge. */
+.shot {
+  display: none; position: absolute; right: -150px; top: 150px; width: 820px; aspect-ratio: 16 / 10; opacity: 0;
+  border-radius: 12px; overflow: hidden; border: 1px solid rgba(236, 235, 230, 0.10); background: var(--surface);
+  box-shadow: 0 1px 0 rgba(236, 235, 230, 0.04) inset, 0 2px 6px rgba(10, 10, 9, 0.25), 0 24px 60px rgba(10, 10, 9, 0.35), 0 60px 120px rgba(10, 10, 9, 0.25);
+}
+.shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.has-shot .shot { display: block; }
+.has-shot .shell { display: none; }
+.outro .shot { top: 196px; }
+
+.copy { position: absolute; left: 128px; top: 262px; width: 760px; }
+.mark { width: 64px; height: 64px; color: var(--accent); display: block; margin-bottom: 30px; }
+.mark path, .mark ellipse { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.word { font-size: 92px; line-height: 1; font-weight: 620; letter-spacing: -0.048em; }
+.tag { margin-top: 30px; font-size: 40px; line-height: 1.22; letter-spacing: -0.03em; font-weight: 440; color: var(--fg-2); }
+.tag strong { display: block; font-weight: 560; color: var(--fg); }
+.meta {
+  position: absolute; left: 128px; bottom: 84px; font: 500 13px/1 "JetBrains Mono Variable", ui-monospace, monospace;
+  letter-spacing: 0.09em; text-transform: uppercase; color: var(--fg-3);
+}
+
+/* Outro */
+.outro .shell { top: 196px; }
+.outro .copy { top: 250px; }
+.outro .mark { width: 52px; height: 52px; margin-bottom: 26px; }
+.outro .word { font-size: 76px; }
+.facts { margin-top: 30px; font-size: 32px; letter-spacing: -0.025em; font-weight: 460; color: var(--fg-2); }
+.facts .sep { color: var(--fg-3); padding: 0 0.28em; }
+.url {
+  margin-top: 54px; display: inline-flex; align-items: center; gap: 16px; padding: 18px 26px 18px 22px;
+  border-radius: 12px; border: 1px solid rgba(236, 235, 230, 0.12); background: var(--surface);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 2px 6px rgba(0, 0, 0, 0.25), 0 18px 44px rgba(0, 0, 0, 0.32);
+  font: 560 28px/1 "JetBrains Mono Variable", ui-monospace, monospace; letter-spacing: -0.01em; color: var(--fg);
+}
+.url svg { width: 26px; height: 26px; color: var(--accent); flex: none; }
+
+/* Motion: everything starts hidden and plays when the recorder adds .play. */
+.anim { opacity: 0; transform: translateY(14px); }
+.play .anim { animation: rise 900ms var(--ease) forwards; }
+.play .mark path, .play .mark ellipse { animation: draw 1100ms var(--ease) forwards; }
+.play .mark ellipse { animation-delay: 220ms; }
+.play .shell, .play .shot { animation: fade-in 1400ms var(--ease) 500ms forwards; }
+.play .d1 { animation-delay: 180ms; }
+.play .d2 { animation-delay: 420ms; }
+.play .d3 { animation-delay: 700ms; }
+.play .d4 { animation-delay: 980ms; }
+@keyframes rise { to { opacity: 1; transform: none; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes fade-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
