@@ -1,6 +1,6 @@
 /**
  * Facts about the product that more than one page uses. Everything here is
- * checked against the AETHER-OS repository (v0.2.0); update it together
+ * checked against the AETHER-OS repository (0.4); update it together
  * with the app, never by guesswork.
  */
 
@@ -27,16 +27,7 @@ export const DOCS_REF = buildRef ?? envRef ?? "main";
 export const docsUrl = (path: string): string => `${REPO_URL}/blob/${DOCS_REF}/${path}`;
 
 /** Version described by the copy on this site (the latest release may be newer). */
-export const APP_VERSION = "0.2.0";
-
-/** Honest numbers, counted in the app repository at v0.2.0. */
-export const STATS = {
-  workspaces: 19,
-  backendCommands: 237,
-  rustTests: 693,
-  frontendTests: 1435,
-  frontendTestFiles: 153,
-} as const;
+export const APP_VERSION = "0.4.0";
 
 /** `minimumSystemVersion` in src-tauri/tauri.conf.json. */
 export const MACOS_MINIMUM = "12";

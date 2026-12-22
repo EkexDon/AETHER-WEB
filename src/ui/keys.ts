@@ -6,14 +6,8 @@ export function renderKeyCaps(root: ParentNode, mac: boolean): void {
   if (mac) return; // the HTML ships macOS glyphs
   for (const el of root.querySelectorAll<HTMLElement>("kbd.keys[data-shortcut]")) {
     const keys = shortcutKeys(el.dataset.shortcut ?? "", false);
-    const range = el.dataset.range;
-    if (range && keys.length) keys[keys.length - 1] = range;
-    el.replaceChildren(
-      ...keys.map((k) => {
-        const cap = document.createElement("kbd");
-        cap.textContent = k;
-        return cap;
-      }),
-    );
+    const cap = document.createElement("kbd");
+    cap.textContent = keys.join("+");
+    el.replaceChildren(cap);
   }
 }

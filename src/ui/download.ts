@@ -82,7 +82,7 @@ function applyMobile(root: HTMLElement, button: HTMLAnchorElement, label: HTMLEl
   const links: HTMLElement[] = [];
   const mail = document.createElement("a");
   mail.className = "link-quiet";
-  mail.href = `mailto:?subject=${encodeURIComponent("AETHER-OS for my computer")}&body=${encodeURIComponent(`Download AETHER-OS on a Mac, Windows or Linux PC: ${url}`)}`;
+  mail.href = `mailto:?subject=${encodeURIComponent("AETHER for my computer")}&body=${encodeURIComponent(`Download AETHER on a Mac, Windows or Linux computer: ${url}`)}`;
   mail.textContent = "Email it to yourself";
   links.push(mail);
   if (typeof navigator.share === "function") {
@@ -91,7 +91,7 @@ function applyMobile(root: HTMLElement, button: HTMLAnchorElement, label: HTMLEl
     share.className = "link-quiet";
     share.textContent = "Share…";
     share.addEventListener("click", () => {
-      void navigator.share({ title: "AETHER-OS", text: "Download AETHER-OS on your computer", url }).catch(() => {
+      void navigator.share({ title: "AETHER", text: "Download AETHER on your computer", url }).catch(() => {
         /* dismissed */
       });
     });
@@ -129,7 +129,7 @@ function applyCta(root: HTMLElement, model: CtaModel): void {
     // Here the useful next step is building it, a few sections down; the status above already says why.
     button.href = "#source";
     label.textContent = "Build it from source";
-    meta.textContent = "Rust and Node.js 20 or newer — the steps are below.";
+    meta.textContent = "You need Rust and Node.js 20 or newer. The steps are below.";
     root.dataset.status = "build-source"; // no status dot: the status block above says why
     setButtonKind(button, "section");
     return;
@@ -179,19 +179,19 @@ function statusHtml(result: ReleaseResult): { state: string; html: string } {
       return {
         state: "ready",
         html: `<p class="status-line"><span class="status-dot" aria-hidden="true"></span><span>Version ${escapeHtml(r.version)}${date ? ` · released ${escapeHtml(date)}` : ""}</span></p>
-          <p>Installers for macOS, Windows and Linux, built by GitHub Actions from the tagged source. ${
-            r.htmlUrl ? `<a href="${escapeHtml(r.htmlUrl)}" rel="noopener">Release notes on GitHub</a>` : ""
+          <p>Built on GitHub from the published source. ${
+            r.htmlUrl ? `<a href="${escapeHtml(r.htmlUrl)}" rel="noopener">This version on GitHub</a>` : ""
           }</p>`,
       };
     }
     case "none":
       return {
         state: "preparing",
-        html: `<p class="status-line"><span class="status-dot" aria-hidden="true"></span><span>The first public build is being prepared.</span></p>
-          <p>No installer is published yet. The source is public today, so you can build AETHER-OS yourself in a few minutes — this page switches to the installers automatically once the first release is out.</p>
+        html: `<p class="status-line"><span class="status-dot" aria-hidden="true"></span><span>There is no installer yet.</span></p>
+          <p>You can build AETHER yourself from its source. This page lists the installers as soon as there are any.</p>
           <div class="status-actions">
-            <a class="btn btn-quiet btn-sm" href="#source">Build from source</a>
-            <a class="btn btn-quiet btn-sm" href="${RELEASES_URL}" rel="noopener">Watch releases on GitHub</a>
+            <a class="btn btn-sm" href="#source">Build from source</a>
+            <a class="btn btn-sm" href="${RELEASES_URL}" rel="noopener">Watch releases on GitHub</a>
           </div>`,
       };
     default: {
@@ -229,12 +229,12 @@ function assetRow(installer: Installer, recommended: boolean): string {
   const digest = installer.digest ? `<span class="asset-digest" title="SHA-256">SHA-256 ${escapeHtml(installer.digest.replace(/^sha256:/, ""))}</span>` : "";
   return `<li class="asset-row${recommended ? " is-recommended" : ""}">
       <div class="asset-main">
-        <span class="asset-kind">${escapeHtml(kind)}${recommended ? ' <span class="badge badge-accent">Recommended</span>' : ""}</span>
+        <span class="asset-kind">${escapeHtml(kind)}${recommended ? ' <span class="badge">for this computer</span>' : ""}</span>
         <span class="asset-name">${escapeHtml(installer.name)}</span>
       </div>
       <div class="asset-side">
         ${size ? `<span class="asset-size">${escapeHtml(size)}</span>` : ""}
-        <a class="btn ${recommended ? "btn-primary" : "btn-quiet"} btn-sm" href="${escapeHtml(installer.url)}" aria-label="Download ${escapeHtml(installer.name)}">Download</a>
+        <a class="btn ${recommended ? "btn-primary" : ""} btn-sm" href="${escapeHtml(installer.url)}" aria-label="Download ${escapeHtml(installer.name)}">Download</a>
       </div>
       ${digest}
     </li>`;
@@ -260,7 +260,7 @@ function assetTableHtml(result: ReleaseResult, platform: Platform): string {
       })
       .join("");
     const sums = checksums
-      ? `<p class="fine">Checksums for every file: <a href="${escapeHtml(checksums.url)}">${escapeHtml(checksums.name)}</a> — see <a href="#verify">Verify the download</a>.</p>`
+      ? `<p class="fine">Checksums for every file: <a href="${escapeHtml(checksums.url)}">${escapeHtml(checksums.name)}</a>. <a href="#verify">How to use them</a></p>`
       : "";
     const other = result.release.htmlUrl ? `<p class="fine">Everything attached to the release, including updater archives, is on <a href="${escapeHtml(result.release.htmlUrl)}" rel="noopener">GitHub</a>.</p>` : "";
     return groups + sums + other;
@@ -284,13 +284,13 @@ function assetTableHtml(result: ReleaseResult, platform: Platform): string {
 }
 
 function recommendLabel(platform: Platform): string {
-  if (platform.mobile || !isDesktop(platform.os)) return "AETHER-OS runs on desktops";
+  if (platform.mobile || !isDesktop(platform.os)) return "AETHER runs on computers, not on phones";
   if (platform.os === "macos") {
-    if (platform.arch === "arm64") return "Recommended for your Mac (Apple Silicon)";
-    if (platform.arch === "x64") return "Recommended for your Mac (Intel)";
-    return "Recommended for your Mac";
+    if (platform.arch === "arm64") return "For your Mac with Apple Silicon";
+    if (platform.arch === "x64") return "For your Mac with Intel";
+    return "For your Mac";
   }
-  return `Recommended for ${OS_LABEL[platform.os]}`;
+  return `For ${OS_LABEL[platform.os]}`;
 }
 
 function highlightGuide(platform: Platform): void {
@@ -301,7 +301,7 @@ function highlightGuide(platform: Platform): void {
   const head = article.querySelector(".os-guide-head");
   if (head && !head.querySelector(".yours-badge")) {
     const badge = document.createElement("span");
-    badge.className = "badge badge-accent yours-badge";
+    badge.className = "badge yours-badge";
     badge.textContent = "Your system";
     head.append(badge);
   }
