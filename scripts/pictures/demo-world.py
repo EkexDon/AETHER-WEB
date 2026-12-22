@@ -58,7 +58,7 @@ minutes, city = heapq.heappop(heap)
 ```
 
 - [x] Draw the tree for 5, 3, 8, 1
-- [ ] Why does building a heap only take $O(n)$?
+- [ ] Why is building a heap only linear?
 """)
 note("Algorithms/Exam plan.md",2,"# Exam plan\n\nWritten exam, 90 minutes, one sheet of notes allowed.\n\n- [[Shortest paths]]\n- [[Heaps]]\n- Dynamic programming\n\n- [ ] Write the sheet of notes\n")
 note("Operating systems/Scheduling.md",5,"# Scheduling\n\nRound robin gives every process the same slice of time. Compare [[Page tables]].\n\n#os\n")
