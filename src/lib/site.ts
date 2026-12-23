@@ -27,7 +27,7 @@ export const DOCS_REF = buildRef ?? envRef ?? "main";
 export const docsUrl = (path: string): string => `${REPO_URL}/blob/${DOCS_REF}/${path}`;
 
 /** Version described by the copy on this site (the latest release may be newer). */
-export const APP_VERSION = "0.4.1";
+export const APP_VERSION = "0.4.2";
 
 /** `minimumSystemVersion` in src-tauri/tauri.conf.json. */
 export const MACOS_MINIMUM = "12";
