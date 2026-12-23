@@ -16,9 +16,10 @@ node "$here/events.mjs" "$which" > "$out/$name.json"
 # As loud as both platforms play it: -14 LUFS, and never above -1 dB.
 loud=$(ffmpeg -hide_banner -nostats -i "$out/$name.wav" -af ebur128 -f null - 2>&1 | awk '/^ +I:/ {v=$2} END {print v}')
 gain=$(awk -v l="$loud" 'BEGIN {printf "%.2f", -14 - l}')
-crf=18; [ "$which" = tiktok ] && crf=16
+# The levels are what phones and laptops can play in hardware at 60 pictures a second.
+crf=18; level=5.2; [ "$which" = tiktok ] && { crf=16; level=4.2; }
 ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i "$out/$name.txt" -i "$out/$name.wav" \
-  -vf format=yuv420p -c:v libx264 -preset slow -tune animation -crf $crf -profile:v high -g 60 -bf 2 \
+  -vf format=yuv420p -c:v libx264 -preset slow -tune animation -crf $crf -profile:v high -level "$level" -refs 4 -g 60 -bf 2 \
   -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv \
   -af "volume=${gain}dB,alimiter=limit=0.891:level=false" -c:a aac -b:a 320k -ar 48000 \
   -shortest -movflags +faststart "$out/$name.mp4"
