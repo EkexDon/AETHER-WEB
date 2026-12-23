@@ -77,6 +77,9 @@ scripts/pictures/make.sh ../AETHER-OS pictures    # a minute
 scripts/pictures/make.sh ../AETHER-OS films       # about half an hour, needs ffmpeg
 ```
 
+`scripts/trailer/` makes the trailers for YouTube (4K, 60 s) and TikTok (upright, 28 s) from the same scenes. `cut.mjs` is the script of both, in beats; the picture (`stage.html`) and the music (`music.py`, made by code alone) read it, so a changed time moves both. `finish.sh` renders one, `cover.cjs` draws the picture YouTube shows before it plays. The films themselves are not in the repository.
+
+
 The script copies the checkout, puts `demo-world.py` into the copy and never changes the app itself.
 
 - `shoot.cjs` and `encode.cjs` take the still pictures. When a size changes, enter the printed numbers into `PICTURES` in `src/content/data.ts`.

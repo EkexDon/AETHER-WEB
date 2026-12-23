@@ -1,0 +1,363 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Trailer</title>
+<style>
+  @font-face { font-family: Inter; src: url(/inter.woff2); font-weight: 100 900; }
+  @font-face { font-family: Mono; src: url(/mono.woff2); font-weight: 100 900; }
+  :root { --paper: #f8f8f6; --ink: #0d0d0f; --line: #d9d9d3; --grey: #77776f; --slate: #3f5b73; }
+  * { box-sizing: border-box; }
+  body { margin: 0; overflow: hidden; background: var(--paper); color: var(--ink); font-family: Inter; font-optical-sizing: auto; -webkit-font-smoothing: antialiased; }
+  #stage { position: relative; overflow: hidden; }
+  #stage > * { position: absolute; left: 0; top: 0; }
+  .fill { width: 100%; height: 100%; }
+  .night { --paper: #0d0d0f; --ink: #f1f1ed; --line: #2c2c30; --grey: #96968e; --slate: #a3b9cb; background: var(--paper); color: var(--ink); }
+  .row { display: block; overflow: hidden; padding: 0.06em 0.08em 0.2em 0; margin-bottom: -0.2em; white-space: pre; }
+  .row > span { display: inline-block; }
+
+  .card { background: var(--paper); color: var(--ink); overflow: hidden; }
+  .card.below { border-top: 1px solid var(--line); }
+  .card.above { border-bottom: 1px solid var(--line); }
+  .word { position: absolute; left: 0; top: 0; font-weight: 600; letter-spacing: -0.045em; line-height: 1; transform-origin: 0 0; white-space: pre; }
+  .say { position: absolute; left: 0; top: 0; font-weight: 480; letter-spacing: -0.035em; line-height: 1.12; color: var(--grey); }
+
+  .win { position: absolute; background: #fff; border: 1.5px solid #0d0d0f; border-radius: 6px; overflow: hidden; color: #0d0d0f; font-size: 19px; line-height: 1.5; }
+  .win.dark { background: #17171a; color: #ecece7; }
+  .win h6 { margin: 0; height: 42px; padding: 0 16px; font: 560 17px/41px Inter; letter-spacing: -0.01em; border-bottom: 1.5px solid #0d0d0f; display: flex; justify-content: space-between; background: #f1f1ec; color: #0d0d0f; }
+  .win .in { padding: 20px 24px; }
+  .win pre { margin: 0; font: 450 18px/1.6 Mono; }
+  .win i { font-style: normal; color: #8d8d85; }
+  .win .t { font: 640 28px/1.2 Inter; letter-spacing: -0.03em; margin: 0 0 12px; }
+  .win .l { height: 10px; background: #e6e6e0; margin: 13px 0; }
+  .tabs { display: flex; border-bottom: 1.5px solid #0d0d0f; }
+  .tabs b { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; font: 480 14px/34px Inter; padding: 0 8px; border-right: 1px solid #c9c9c2; color: #55554e; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); height: 100%; }
+  .grid div { border-right: 1px solid #dcdcd5; position: relative; font: 520 15px/34px Inter; padding-left: 10px; }
+  .grid u { position: absolute; left: 4px; right: 4px; background: #dfe5ea; border-left: 3px solid #3f5b73; text-decoration: none; font: 520 13px/1.3 Inter; padding: 5px 7px; color: #24394b; }
+  .rows p { margin: 0; padding: 10px 24px; border-bottom: 1px solid #e4e4de; display: flex; justify-content: space-between; }
+
+  .paper-file { font: 440 29px/1.6 Mono; letter-spacing: -0.01em; white-space: pre; padding: 84px 72px; border-left: 1px solid var(--line); background: var(--paper); }
+  .paper-file b { font: 560 24px/1 Inter; letter-spacing: -0.015em; display: block; margin-bottom: 40px; color: var(--grey); }
+  img.shot { border: 1.5px solid #0d0d0f; border-radius: 8px; display: block; }
+</style>
+<div id="stage"></div>
+<script type="module">
+import { CUTS, BEAT, FPS, playhead } from './cut.mjs';
+
+const cut = CUTS[new URLSearchParams(location.search).get('cut') ?? 'youtube'];
+const { width: W, height: H, scale: S, tall = false } = cut;
+const stage = document.getElementById('stage');
+stage.style.cssText = `width:${W}px;height:${H}px`;
+
+// ── Movement ──
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const part = (b, from, length) => clamp((b - from) / length);
+const out = (t) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t));
+const inOut = (t) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
+const into = (t) => t ** 3;
+const mix = (a, b, t) => a + (b - a) * t;
+const mixAll = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
+const box = (el, [x, y, w, h]) => { el.style.left = `${x}px`; el.style.top = `${y}px`; el.style.width = `${w}px`; el.style.height = `${h}px`; };
+const show = (el, on) => { el.style.display = on ? '' : 'none'; return on; };
+
+function make(cls, html = '', parent = stage, tag = 'div') {
+  const el = document.createElement(tag);
+  el.className = cls;
+  el.innerHTML = html;
+  parent.append(el);
+  return el;
+}
+/** Lines that rise from behind an edge. */
+function rows(parent, cls, text) {
+  const el = make(cls, text.split('\n').map((l) => `<span class="row"><span>${l}</span></span>`).join(''), parent);
+  const spans = [...el.querySelectorAll('.row > span')];
+  return { el, move(b, from, until = Infinity) {
+    if (!show(el, b >= from && b < until + 0.1)) return;
+    spans.forEach((s, i) => {
+      const come = 1 - out(part(b, from + i * 0.16, 1.5));
+      const go = into(part(b, until - 0.4 + i * 0.06, 0.36));
+      s.style.transform = `translateY(${(come - go) * 118}%)`;
+    });
+  } };
+}
+
+// ── Pictures ──
+const store = new Map();
+async function picture(url) {
+  if (!store.has(url)) {
+    store.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.blob(); }).then((b) => createImageBitmap(b)));
+    if (store.size > 8) { const [old, p] = store.entries().next().value; store.delete(old); p.then((i) => i.close()); }
+  }
+  return store.get(url);
+}
+const films = {};
+const arrow = new Path2D('M1.5 1.5v19.2l4.6-4.4 2.9 7 3.4-1.4-2.9-6.9h6.4z');
+function pointer(ctx, x, y, size) {
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(size / 27, size / 27);
+  ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(arrow);
+  ctx.fillStyle = '#0d0d0f'; ctx.fill(arrow);
+  ctx.restore();
+}
+
+/** Draws a scene into `canvas` (rectangle in points of the stage), as the camera sees it. */
+async function film(canvas, rect, chapter, beat) {
+  const data = films[chapter.scene];
+  const at = clamp(playhead(chapter.play, beat) * 30, 0, data.frames.length - 1);
+  const i = Math.floor(at);
+  const f = data.frames[i];
+  const g = data.frames[Math.min(i + 1, data.frames.length - 1)];
+  const [x, y, w, h] = rect;
+  const cw = Math.round(w * S), ch = Math.round(h * S);
+  if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  box(canvas, [x, y, cw / S, ch / S]);
+  // The camera: from one look to the next, and always a touch closer.
+  let look = chapter.look[0].slice(2);
+  for (const [b, length, ...next] of chapter.look.slice(1)) look = mixAll(look, next, inOut(part(beat, b, length)));
+  const near = 1 - 0.018 * part(beat, chapter.at, chapter.until - chapter.at);
+  const vw = look[2] * near, vh = (vw * ch) / cw;
+  const left = look[0] - vw / 2;
+  const top = look[1] - vh / 2;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.fillStyle = chapter.fill; ctx.fillRect(0, 0, cw, ch);
+  const image = await picture(`/scenes/${chapter.scene}/${String(f[0]).padStart(4, '0')}.jpg`);
+  const k = cw / vw; // pixels per point
+  ctx.drawImage(image, -left * k, -top * k, data.width * k, data.height * k);
+  if (f[3] >= 0) pointer(ctx, (mix(f[1], g[1], at - i) - left) * k, (mix(f[2], g[2], at - i) - top) * k, (f[3] === 1 ? 23 : 26) * Math.min(k, 3.6 * S));
+}
+
+// ── The opening: one exercise, seven programs ──
+const INSIDE = {
+  pdf: ['exercise-5.pdf', `<div class="in"><p class="t">Exercise 5</p>Shortest paths. Due Friday, 6 pm.<div class="l"></div><div class="l"></div><div class="l" style="width:62%"></div>
+    <svg viewBox="0 0 360 190" width="100%" fill="none" stroke="#0d0d0f" stroke-width="2"><path d="M50 95 160 35M50 95l110 60M160 35l140 20M160 155l140-10M160 35v120M300 55v90"/><g fill="#fff"><circle cx="50" cy="95" r="20"/><circle cx="160" cy="35" r="20"/><circle cx="160" cy="155" r="20"/><circle cx="300" cy="55" r="20"/><circle cx="300" cy="145" r="20"/></g></svg>
+    <div class="l"></div><div class="l"></div><div class="l" style="width:48%"></div></div>`],
+  editor: ['main.py', `<div class="in"><pre><i>1</i>  from dijkstra import dijkstra
+<i>2</i>  from network import TRAINS
+<i>3</i>
+<i>4</i>  START = "Stuttgart"
+<i>5</i>  dist = dijkstra(TRAINS, START)
+<i>6</i>
+<i>7</i>  print(f"From {START}")
+<i>8</i>  for city, minutes in dist.items():
+<i>9</i>      print(city, minutes)</pre></div>`, 'dark'],
+  terminal: ['Terminal', `<div class="in"><pre>$ python main.py
+Traceback (most recent call last):
+  File "main.py", line 1
+ModuleNotFoundError: dijkstra
+$ cd ../exercise5_final
+$ python main.py</pre></div>`, 'dark'],
+  browser: ['Browser', `<div class="tabs">${['dijkstra', 'negative w…', 'heap pyth…', 'why does…', 'lecture 7', 'mail', 'priority q…', 'dijkstra 2'].map((t) => `<b>${t}</b>`).join('')}</div><div class="in"><p class="t">why does dijkstra fail with negative weights</p><div class="l"></div><div class="l" style="width:86%"></div><div class="l" style="width:40%"></div><br><div class="l"></div><div class="l" style="width:72%"></div><br><div class="l" style="width:90%"></div><div class="l" style="width:55%"></div></div>`],
+  calendar: ['Calendar', `<div class="grid"><div>Mon<u style="top:60px;height:84px">Algorithms</u></div><div>Tue<u style="top:150px;height:60px">Tutorial</u></div><div>Wed<u style="top:60px;height:84px">Algorithms</u><u style="top:210px;height:70px">Study group</u></div><div>Thu</div><div>Fri<u style="top:240px;height:44px;background:#0d0d0f;color:#fff;border:0">Exercise 5</u></div></div>`],
+  notes: ['Notes', `<div class="in"><p class="t">Lecture 7</p>Dijkstra: always take the closest node next.<div class="l"></div><div class="l" style="width:80%"></div><div class="l" style="width:92%"></div><br>Ask Mara about the heap!<div class="l" style="width:70%"></div><div class="l"></div><div class="l" style="width:34%"></div></div>`],
+  files: ['Files', `<div class="rows">${['exercise5.py', 'exercise5_final.py', 'exercise5_final2.py', 'exercise5_final2_REAL.py', 'exercise5 (1).pdf', 'Unnamed folder 3'].map((f, i) => `<p>${f}<i>${['Mon', 'Mon', 'Tue', '23:58', 'Tue', 'Oct 4'][i]}</i></p>`).join('')}</div>`],
+};
+const pileLayer = make('fill');
+const wins = cut.pile.windows.map(([name, ...rect]) => {
+  const [title, inside, dark = ''] = INSIDE[name];
+  const el = make(`win ${dark}`, `<h6><span>${title}</span><span>×</span></h6>${inside}`, pileLayer);
+  if (tall) el.style.zoom = 1.25;
+  return { el, rect };
+});
+const one = make('win', '', pileLayer);
+const oneShot = make('', '', one, 'canvas');
+oneShot.style.cssText = 'position:absolute;left:0;top:0';
+const pileText = tall
+  ? { a: rows(pileLayer, 'big', 'One exercise.'), n: make('num', '', pileLayer), b: make('num', '', pileLayer) }
+  : { a: rows(pileLayer, 'big', 'One\nexercise.'), n: make('num', '', pileLayer), b: make('num', '', pileLayer) };
+const BIG = tall ? 'font-size:132px;' : 'font-size:104px;';
+pileText.a.el.style.cssText = `position:absolute;left:72px;top:${tall ? 190 : 88}px;${BIG}font-weight:600;letter-spacing:-0.045em;line-height:1`;
+const numeral = `position:absolute;left:${tall ? 62 : 52}px;font-weight:440;letter-spacing:-0.065em;line-height:1;color:var(--slate);font-variant-numeric:tabular-nums;`;
+pileText.n.style.cssText = numeral + (tall ? 'top:318px;font-size:300px' : 'top:520px;font-size:460px');
+pileText.b.style.cssText = `position:absolute;${tall ? 'left:266px;top:446px' : 'left:72px;top:948px'};${BIG}font-weight:600;letter-spacing:-0.045em;line-height:1`;
+if (tall) pileText.b.style.fontSize = '132px';
+const called = rows(pileLayer, '', cut.pile.name[1]);
+called.el.style.cssText = `position:absolute;left:${cut.pile.into[0]}px;top:${tall ? 682 : cut.pile.into[1] + cut.pile.into[3] + 36}px;font-size:${tall ? 46 : 36}px;font-weight:500;letter-spacing:-0.025em;line-height:1.1;color:var(--grey)`;
+const hand = make('', '', pileLayer, 'canvas');
+hand.width = hand.height = 64 * S * (tall ? 1.5 : 1);
+hand.style.cssText = `position:absolute;width:${64 * (tall ? 1.5 : 1)}px;z-index:999`;
+{ const c = hand.getContext('2d'); pointer(c, 3 * S, 3 * S, 44 * S * (tall ? 1.4 : 1)); }
+
+async function pile(b) {
+  const p = cut.pile;
+  if (!show(pileLayer, b < p.until + 1)) return;
+  const [m0, m1] = p.merge;
+  pileText.a.move(b + (tall ? 1.2 : 0.6), 0, p.hit - 0.3);
+  // Which window lies on top: the last one opened or clicked.
+  const order = p.pops.map((at, i) => [at, i]).concat(p.raise).filter(([at]) => at <= b);
+  wins.forEach(({ el, rect }, i) => {
+    if (!show(el, b >= p.pops[i] && b < p.hit)) return;
+    const pop = out(part(b, p.pops[i], 0.55));
+    const t = inOut(part(b, m0 + (6 - i) * 0.07, m1 - m0 - 0.42));
+    const z = tall ? 1.25 : 1;
+    box(el, mixAll(rect, p.into, t).map((v) => v / z));
+    el.style.zIndex = 1 + order.map(([, k]) => k).lastIndexOf(i);
+    const raised = p.raise.filter(([at, k]) => k === i && at <= b).at(-1);
+    const nudge = raised ? 0.014 * (1 - out(part(b, raised[0], 0.5))) : 0;
+    el.style.transform = `scale(${mix(0.94, 1, pop) + nudge})`;
+    el.style.opacity = clamp(part(b, p.pops[i], 0.1) + (i === 0 && tall ? 1 : 0));
+    for (const c of el.children) c.style.opacity = 1 - part(t, 0.05, 0.35);
+    el.style.backgroundColor = t > 0 && el.classList.contains('dark') ? `rgb(${mixAll([23, 23, 26], [255, 255, 255], part(t, 0.1, 0.6)).map(Math.round)})` : '';
+  });
+  // The count: up to seven, and down to one.
+  const opened = p.pops.filter((at) => at <= b).length;
+  const down = Math.round(part(b, m0 + 0.3, m1 - m0 - 0.3) * 6);
+  const n = Math.max(1, opened - down);
+  if (show(pileText.n, opened > 0)) pileText.n.textContent = n;
+  const word = b >= p.hit - 0.1 ? 'window.' : n === 1 ? 'app.' : 'apps.';
+  if (show(pileText.b, opened > 0)) pileText.b.textContent = word;
+  // The pointer, hurrying from window to window.
+  const stops = p.raise.map(([at, i]) => { const [x, y, w] = p.windows[i].slice(1); return [at, clamp(x + w * 0.55, 90, W - 120), clamp(y + 24, tall ? 680 : 30, H - 80)]; });
+  if (show(hand, b >= stops[0][0] - 0.8 && b < m0 + 0.6)) {
+    let at = [stops[0][1] - 260, stops[0][2] + 320];
+    let from = stops[0][0] - 0.8;
+    for (const [when, x, y] of stops) { at = mixAll(at, [x, y], inOut(part(b, from, when - from))); from = when; }
+    hand.style.left = `${at[0]}px`; hand.style.top = `${at[1]}px`;
+  }
+  called.move(b, p.name[0]);
+  // The one window.
+  if (show(one, b >= p.hit)) {
+    const grow = 1 + 0.012 * out(part(b, p.hit, 4)) ;
+    const [x, y, w, h] = p.into;
+    box(one, [x, y, w, h]);
+    one.style.borderRadius = '10px';
+    one.style.transform = `scale(${grow})`;
+    const image = await picture('/pictures/hero-3092.webp');
+    const cw = Math.round(w * S), ch = Math.round(h * S);
+    if (oneShot.width !== cw) {
+      oneShot.width = cw; oneShot.height = ch;
+      oneShot.style.width = `${cw / S}px`;
+      const c = oneShot.getContext('2d'); c.imageSmoothingQuality = 'high';
+      c.drawImage(await createImageBitmap(image, { resizeWidth: cw, resizeHeight: ch, resizeQuality: 'high' }), 0, 0);
+    }
+    oneShot.style.opacity = out(part(b, p.hit, 0.5));
+  }
+}
+
+// ── Chapters: a word that becomes a caption ──
+const STRIP = tall ? 600 : 872; // where film and caption meet
+const filmRect = tall ? [0, STRIP, W, H - STRIP] : [0, 0, W, STRIP];
+const REST = tall ? [0, 0, W, STRIP] : [0, STRIP, W, H - STRIP];
+const SMALL = tall ? 176 : 74;
+const chapters = cut.chapters.map((c) => {
+  const theme = c.dark ? 'night' : '';
+  const canvas = make('', '', stage, 'canvas');
+  const file = c.file ? make('paper-file', `<b>Notes/Algorithms/Heaps.md</b>${['# Heaps', '', 'Lecture 7 · [[Shortest paths]] · #algorithms', '', 'A heap is a tree that keeps the', 'smallest item on top.', '', 'Every parent holds', '$a[i] \\le \\min(a[2i+1],\\ a[2i+2])$', 'and so on, down to the leaves.', '', '- [ ] Draw the tree for 5, 3, 8, 1'].map((l) => `<div>${l || ' '}</div>`).join('')}`) : null;
+  const card = make(`card ${theme} ${tall ? 'above' : 'below'}`);
+  const word = make('word', c.word, card);
+  word.style.fontSize = `${SMALL}px`;
+  const lines = c.lines.map(([, text]) => { const r = rows(card, 'say', tall ? text : text.replace('\n', ' ')); r.el.style.fontSize = `${tall ? 80 : 74}px`; return r; });
+  return { c, canvas, card, word, lines, file };
+});
+
+async function chapter({ c, canvas, card, word, lines, file }, b) {
+  const rise = c.plain ? 0 : 0.5;
+  const on = b >= c.at - rise && b < c.until + 0.02;
+  show(card, on); if (file) show(file, on && b >= c.file);
+  if (!show(canvas, on && b >= c.at)) { if (!on) return; }
+  // The card comes in, stands for a moment, then opens onto the film.
+  const come = c.plain ? 1 : inOut(part(b, c.at - rise, rise + 0.06));
+  const open = c.plain ? 1 : inOut(part(b, c.at + c.dwell, 1.1));
+  const start = tall ? [0, mix(-H, 0, come), W, H] : [0, mix(H, 0, come), W, H];
+  const rect = mixAll(start, REST, open);
+  box(card, rect);
+  // The word: as wide as the screen, then as small as a caption.
+  const full = (W - 144) / word.offsetWidth;
+  const limit = (tall ? 620 : 620) / SMALL;
+  const big = Math.min(full, limit);
+  const drop = c.plain ? 1 - out(part(b, c.at - 0.05, 0.9)) : 0;
+  const k = mix(big, 1, open);
+  const height = SMALL * k;
+  const yBig = (H - SMALL * big) / 2;
+  const ySmall = tall ? 118 : (H - STRIP - SMALL) / 2;
+  word.style.transform = `translate(${mix(tall ? 60 : 60, 70, open)}px, ${mix(yBig, ySmall, open) + drop * 90}px) scale(${k})`;
+  word.style.opacity = c.plain ? out(part(b, c.at, 0.4)) : 1;
+  void height;
+  lines.forEach((l, i) => {
+    const until = c.lines[i + 1]?.[0] ?? Infinity;
+    l.el.style.transform = tall ? `translate(72px, ${118 + SMALL + 34}px)` : `translate(${70 + word.offsetWidth + 26}px, ${ySmall - 9}px)`;
+    l.move(b, c.lines[i][0], until);
+  });
+  if (b < c.at) return;
+  let view = filmRect;
+  if (file) {
+    const t = inOut(part(b, c.file, 1.5));
+    view = mixAll(filmRect, [0, 0, W / 2, STRIP], t);
+    box(file, [mix(W, W / 2, t), 0, W / 2, STRIP]);
+    [...file.children].forEach((l, i) => { l.style.opacity = out(part(b, c.file + 0.9 + i * 0.14, 0.7)); });
+  }
+  if (open > 0) await film(canvas, view, c, b);
+}
+
+// ── Seven places, one window ──
+let places, without;
+if (cut.places) {
+  const p = cut.places;
+  const el = make('fill'); el.style.background = 'var(--paper)';
+  const title = make('', '', el); title.style.cssText = pileText.b.style.cssText;
+  const num = make('', '', el); num.style.cssText = pileText.n.style.cssText;
+  const head = make('', p.title.join('<br>'), el); head.style.cssText = pileText.a.el.style.cssText;
+  const frame = make('win', '', el); box(frame, p.into); frame.style.borderRadius = '10px';
+  const canvas = make('', '', frame, 'canvas'); canvas.style.cssText = 'position:absolute;left:0;top:0';
+  places = async (b) => {
+    if (!show(el, b >= p.at && b < p.until + 0.5)) return;
+    const i = Math.min(p.names.length - 1, Math.floor(b - p.at + 1e-6));
+    num.textContent = i + 1;
+    title.textContent = `${p.names[i][0].toUpperCase()}${p.names[i].slice(1)}.`;
+    const image = await picture(`/pictures/place-${p.names[i]}-2716.webp`);
+    const cw = Math.round(p.into[2] * S), ch = Math.round((cw * image.height) / image.width);
+    if (canvas.dataset.i !== String(i)) {
+      canvas.dataset.i = i; canvas.width = cw; canvas.height = ch; canvas.style.width = `${cw / S}px`;
+      canvas.getContext('2d').drawImage(await createImageBitmap(image, { resizeWidth: cw, resizeHeight: ch, resizeQuality: 'high' }), 0, 0);
+    }
+    frame.style.transform = `scale(${1 + 0.012 * (1 - out(part(b - p.at - i, 0, 0.8)))})`;
+  };
+}
+if (cut.without) {
+  const p = cut.without;
+  const el = make('fill'); el.style.background = 'var(--paper)';
+  const list = p.lines.map(([, text], i) => { const r = rows(el, '', text); r.el.style.cssText = `position:absolute;left:60px;top:${150 + i * 262}px;font-size:270px;font-weight:600;letter-spacing:-0.055em;line-height:1`; return r; });
+  without = (b) => { if (show(el, b >= p.at && b < cut.end.at + 0.1)) list.forEach((r, i) => r.move(b, p.lines[i][0] - 0.12)); };
+}
+
+// ── The name ──
+const end = make('fill night');
+const name = rows(end, '', 'AETHER');
+name.el.style.cssText = `position:absolute;bottom:${tall ? 470 : -8}px;font-weight:600;letter-spacing:-0.024em;line-height:0.86;font-size:100px`;
+const fit = () => {
+  const text = name.el.querySelector('.row > span');
+  const size = (100 * (W - (tall ? 96 : 100))) / (text.offsetWidth + 2.4);
+  name.el.style.fontSize = `${size}px`; name.el.style.left = `${(tall ? 48 : 50) - size * 0.03}px`;
+};
+const said = cut.end.lines.map(([, text], i) => { const r = rows(end, '', text); r.el.style.cssText = `position:absolute;left:${tall ? 72 : 66}px;top:${tall ? [230, 480][i] : [96, 186][i]}px;font-size:${i ? (tall ? 50 : 44) : tall ? 100 : 74}px;font-weight:${i ? 440 : 560};letter-spacing:${i ? '-0.015em' : '-0.04em'};line-height:1.1;color:${i ? 'var(--grey)' : 'inherit'}`; return r; });
+function ending(b) {
+  const p = cut.end;
+  if (!show(end, b >= p.at - 0.5)) return;
+  const come = inOut(part(b, p.at - 0.5, 0.56));
+  box(end, [0, mix(H, 0, come), W, H]);
+  name.move(b, p.at - 0.1);
+  said.forEach((r, i) => r.move(b, p.lines[i][0]));
+}
+
+let ready;
+window.draw = async (n) => {
+  ready ??= Promise.all([
+    document.fonts.load('600 20px Inter'), document.fonts.load('450 20px Mono'),
+    ...cut.chapters.map((c) => fetch(`/scenes/${c.scene}.json`).then((r) => r.json()).then((d) => { films[c.scene] = d; })),
+  ]);
+  await ready;
+  if (!fit.done) { fit(); fit.done = true; }
+  const b = n / FPS / BEAT;
+  await pile(b);
+  for (const c of chapters) await chapter(c, b);
+  if (places) await places(b);
+  if (without) without(b);
+  ending(b);
+};
+window.total = Math.round(cut.beats * BEAT * FPS);
+// Open stage.html?cut=tiktok&play in a browser to see it move.
+if (new URLSearchParams(location.search).has('play')) {
+  const t0 = performance.now();
+  const loop = async () => { await draw(Math.floor(((performance.now() - t0) / 1000) * FPS) % total); requestAnimationFrame(loop); };
+  loop();
+}
+</script>
