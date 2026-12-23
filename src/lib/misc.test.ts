@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { escapeHtml, formatBytes, formatDate, formatDuration, formatRelativeMinutes } from "./format.ts";
-import { fuzzyMatch, rankItems, scoreItem, type PaletteItem } from "./palette.ts";
 import { canonicalShortcut, eventToShortcut, parseShortcut, shortcutKeys } from "./shortcuts.ts";
 
 describe("format", () => {
@@ -52,30 +51,5 @@ describe("shortcuts", () => {
 
   it("compares shortcuts regardless of order", () => {
     expect(canonicalShortcut("shift+mod+l")).toBe(canonicalShortcut("mod+shift+l"));
-  });
-});
-
-describe("palette ranking", () => {
-  const items: PaletteItem[] = [
-    { id: "a", group: "Pages", title: "Download", keywords: ["install"] },
-    { id: "b", group: "Pages", title: "Build from source", keywords: ["compile"] },
-    { id: "c", group: "Sections", title: "Keyboard shortcuts", keywords: ["hotkeys"] },
-    { id: "d", group: "Links", title: "Source on GitHub" },
-  ];
-
-  it("keeps order for an empty query", () => {
-    expect(rankItems(items, "  ")).toEqual(items);
-  });
-
-  it("ranks prefix, word start, substring, keyword and fuzzy matches", () => {
-    expect(scoreItem(items[0] as PaletteItem, "down")).toBe(100);
-    expect(scoreItem(items[1] as PaletteItem, "source")).toBe(80);
-    expect(scoreItem(items[0] as PaletteItem, "load")).toBe(60);
-    expect(scoreItem(items[0] as PaletteItem, "inst")).toBe(50);
-    expect(scoreItem(items[2] as PaletteItem, "kbrd")).toBe(20);
-    expect(scoreItem(items[2] as PaletteItem, "zz")).toBeNull();
-    expect(rankItems(items, "source").map((i) => i.id)).toEqual(["d", "b"]);
-    expect(fuzzyMatch("clipboard", "clbrd")).toBe(true);
-    expect(fuzzyMatch("clipboard", "drbl")).toBe(false);
   });
 });

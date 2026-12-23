@@ -1,21 +1,19 @@
 # AETHER-OS website
 
-The product site for [AETHER-OS](https://github.com/EkexDon/AETHER-OS): a landing page with the trailer and feature clips, a download page that picks the right installer for each visitor and explains how to open the not-yet-notarized builds the first time, and a changelog.
+The product site for [AETHER-OS](https://github.com/EkexDon/AETHER-OS): a landing page with films of the app and parts to try, a download page that picks the right installer for each visitor and explains how to open the not-yet-notarized builds the first time, and a changelog.
 
-Static HTML built with Vite and TypeScript — no UI framework, no CDN, no analytics. Fonts (IBM Plex Sans, JetBrains Mono) are bundled from `@fontsource-variable`; the only third-party request a visitor's browser makes is to `api.github.com` for the latest release.
+Static HTML built with Vite and TypeScript — no UI framework, no CDN, no analytics. Fonts (Inter, Geist Mono) are bundled from `@fontsource-variable`; the only third-party request a visitor's browser makes is to `api.github.com` for the latest release.
 
 ## Commands
 
 ```sh
 npm install
-npm run dev          # http://127.0.0.1:5180, reloads when partials, content or media change
+npm run dev          # http://127.0.0.1:5180, reloads when partials or content change
 npm run build        # tsc --noEmit + vite build → dist/
 npm run preview      # serve dist/ at http://127.0.0.1:4180
 npm test             # vitest
 npm run check-release             # what every platform's button offers right now (live GitHub API)
 npm run check-release -- --fixture
-npm run check-stats               # re-count the landing page's numbers in ../AETHER/AETHER-OS
-npm run assets       # regenerate screenshots, icons and the social card (macOS tools, see below)
 npm run sync-changelog            # copy CHANGELOG.md from ../AETHER/AETHER-OS
 ```
 
@@ -29,28 +27,40 @@ The release lookup has query flags in `npm run dev` — production builds ignore
 | --- | --- |
 | `/?release=fixture`, `/download/?release=fixture` | a populated v0.2.0 release with exactly the assets the release workflow attaches (universal DMG, x64 setup EXE and MSI, AppImage, deb, rpm, `SHA256SUMS.txt`; placeholder sizes and digests) |
 | `?release=fixture-split` | the same with per-architecture DMGs instead of a universal one (Intel / Apple Silicon logic) |
-| `?release=none` | "First public build is being prepared" (the real state until the first release) |
+| `?release=none` | "There is no installer yet" (the real state until the first release) |
 | `?release=ratelimit`, `?release=offline`, `?release=error` | the GitHub fallbacks |
 | `?os=windows&arch=x64`, `?os=linux`, `?os=macos&arch=unknown`, `?os=ios`, `?os=android` | another visitor's platform (phones get "Copy the download link", "Email it to yourself" and the share sheet) |
 
 `npm run preview` behaves like GitHub Pages: unknown paths get `404.html` with status 404, `/download` redirects to `/download/`.
 
+## How it looks, and why
+
+- **Two grounds:** paper (`#F8F8F6`) and anthracite (`#0D0D0F`) take turns, block by block. No gradients, no glass, no glow, no shadows.
+- **One accent:** slate blue, for links, the focus ring and the answers in the parts to try.
+- **Type:** Inter with its optical sizes, set tight in large sizes; Geist Mono for files and commands.
+- **Structure:** lines of one pixel and space. Corners have a radius of 6 px.
+- **Films carry the page.** They show the real interface. A film loads when it comes near, plays while it is well in view, rests on its last picture and always has a Pause button. With reduced motion or data saving switched on, nothing moves by itself.
+- **Things to try** run real code: the to-do line is the app's own parser (`src/lib/quick-task.ts`), the slider compares the versions word by word (`src/build/versions.ts`).
+- **Words:** say what the app does. A test refuses slogans and emoji.
+
+Colors, type and radius are variables at the top of `src/styles/base.css`.
+
 ## How it fits together
 
 ```
 index.html, download/, changelog/, 404.html   page templates
-partials/*.html                               head, nav, footer, brand mark, site launcher
+partials/*.html                               head, bar, foot
 content/CHANGELOG.md                          copy of the app's changelog (rendered at build time)
-src/content/data.ts                           tour, workspaces, shortcuts, screenshot list — the copy
+src/content/data.ts                           words, pictures and films of the landing page
 src/build/                                    build-time rendering (runs inside vite.config.ts)
 src/lib/                                      platform detection, release lookup, installer ranking (pure, tested)
 src/ui/, src/pages/                           browser behaviour per page
-src/styles/                                   tokens (from the app's design system), base, home, guide
-public/screens/, public/icons/, og-image.png  generated by `npm run assets`
-public/media/                                 trailer, hero loop, clips, GIF — produced by trailer/
+src/styles/                                   base, home, guide (download, changelog, 404)
+public/pictures/, public/films/               pictures and films of the app, made by scripts/pictures/make.sh
+public/icons/, public/og-image.png            icon and share picture (scripts/og-card.html)
 ```
 
-The Vite plugin in `vite.config.ts` fills `<!--@include:…-->` partials, `<!--@fragment:…-->` blocks and `{{base}}`-style tokens in every page. The media fragments are rendered from `public/media/manifest.json`: a file that is not on disk is never referenced, frames get their exact aspect ratio (no layout shift), and missing clips fall back to the tutorial screenshots. So the site builds and looks complete before, during and after a recording.
+The Vite plugin in `vite.config.ts` fills `<!--@include:…-->` partials, `<!--@fragment:…-->` blocks and `{{base}}`-style tokens in every page.
 
 ### Download logic
 
@@ -58,32 +68,22 @@ The Vite plugin in `vite.config.ts` fills `<!--@include:…-->` partials, `<!--@
 - `src/lib/releases.ts` — asks `GET /repos/EkexDon/AETHER-OS/releases?per_page=1` (200 with `[]` while nothing is published, so first visits log no failed request), falls back to `/releases/latest` when the newest release is a pre-release, 8 s timeout, 10-minute `sessionStorage` cache, and distinguishes "no release yet", rate limit, offline and errors. Assets are matched by pattern, never by exact name: universal DMG › matching-arch DMG, setup EXE › MSI, AppImage › deb › rpm, plus `SHA256SUMS.txt` and GitHub's per-asset SHA-256 digests.
 - `src/lib/download-model.ts` — turns both into the button label, link and one-line status. Every state leads somewhere: the installer, the download page, the GitHub releases page, or build-from-source. Phones and tablets never get a file: the button copies the download page's link, with "Email it to yourself" (a `mailto:` carrying only the link) and the system share sheet next to it.
 
-## Media (trailer, hero loop, clips)
+## Pictures and films
 
-`trailer/` records everything from the app's browser preview (`npm run dev:mock` in the AETHER-OS repo) with Playwright and writes into `public/media/` together with `manifest.json`:
+Everything shows the real interface, taken from the app's browser preview with a small demo world (a student with a lecture, a thesis and an open-source project):
 
 ```sh
-cd trailer
-npm install
-npm run record    # record the scenes from the running preview
-npm run render    # encode the files and write manifest.json
+scripts/pictures/make.sh ../AETHER-OS pictures    # a minute
+scripts/pictures/make.sh ../AETHER-OS films       # about half an hour, needs ffmpeg
 ```
 
-See the scripts in `trailer/` for options; the site only depends on the output contract below.
+The script copies the checkout, puts `demo-world.py` into the copy and never changes the app itself.
 
-The contract the site relies on: `trailer.{mp4,webm}` + `trailer-poster.jpg`, `hero-loop.{mp4,webm}` + `hero-loop-poster.jpg`, `aether-os-demo.gif`, and `clips/<name>.{mp4,webm,jpg}` for `launcher, editor, ai-agent, graph, tasks, ide-terminal, plugins, themes`. An optional `trailer.vtt` becomes a captions track. Rebuild the site after re-recording.
+- `shoot.cjs` and `encode.cjs` take the still pictures. When a size changes, enter the printed numbers into `PICTURES` in `src/content/data.ts`.
+- `film.cjs` plays each scene with the clock standing still between two frames, so the films are smooth on any computer. It notes where the pointer is and what matters; `render-films.cjs` moves a camera over the pictures and writes AV1 and H.264, wide (16:9) and upright for phones (4:5).
+- `day-film.cjs` joins the scenes to the film at the top and prints where they start, for `CHAPTERS` in `src/content/data.ts`.
 
-Videos load only when they are about to play (sources are attached from `data-*` attributes), pause off-screen, and never start by themselves with `prefers-reduced-motion` or Data Saver — posters only. Source order is per browser (`videoSourceOrder` in `src/lib/media.ts`): Safari and every iOS browser get the H.264 MP4 first, everything else the smaller VP9 WebM first, each with the other as fallback. Decorative loops are muted, `playsinline`, and have picture-in-picture and remote playback turned off.
-
-## Screenshots, icons, social card
-
-`npm run assets` needs macOS (`sips`), `cwebp` (`brew install webp`) and Google Chrome (or `CHROME_PATH`). It reads the AETHER-OS checkout next to this folder (`--app <path>` to change it):
-
-- `public/screens/*.webp` — the screenshots listed in `src/content/data.ts` from `docs/tutorial/images/`, at 1440 and 720 px.
-- `public/icons/` — favicon SVG and PNGs from `src-tauri/icons/`.
-- `public/og-image.png` — 1200 × 630, rendered from `scripts/og-card.html`.
-
-The outputs are committed; CI never runs this.
+A test checks that every picture and film exists in every size.
 
 ## Deploying
 
@@ -107,10 +107,9 @@ SITE_BASE=/ SITE_URL=https://aether-os.example/ npm run build   # upload dist/
 
 ## Keeping it true
 
-Every claim on the site is checked against the app repository. When AETHER-OS changes:
+When AETHER-OS changes:
 
-1. `npm run sync-changelog` and bump `APP_VERSION` in `src/lib/site.ts`.
-2. Re-count the numbers in `STATS` (`src/lib/site.ts`) and in `index.html` — a test fails if the two disagree: workspaces in `src/views/registry.tsx`, commands in `generate_handler!` in `src-tauri/src/lib.rs`, `cargo test` and `npx vitest run` totals.
-3. Check shortcuts and copy in `src/content/data.ts` against `docs/TUTORIAL.md`, and the install steps in `download/index.html` against `docs/INSTALL.md`.
-4. Re-record media (`trailer/`) and screenshots (`npm run assets`) when the UI changed.
-5. Documentation links point at the `main` branch: `DOCS_REF` in `src/lib/site.ts` (or the `DOCS_REF` build variable), used by the `{{docs}}` token in the pages and partials and by `docsUrl()` in scripts.
+1. `npm run sync-changelog` and raise `APP_VERSION` in `src/lib/site.ts`.
+2. Check the sentences in `src/content/data.ts` and `index.html` against the app, and the steps in `download/index.html` against `docs/INSTALL.md`.
+3. Take the pictures and films anew when the interface changed, and compare `src/lib/quick-task.ts` with the app's `src/lib/planner/plan.ts`.
+4. Links to the documentation point at the `main` branch: `DOCS_REF` in `src/lib/site.ts` (or the `DOCS_REF` build variable).

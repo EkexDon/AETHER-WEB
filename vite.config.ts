@@ -3,12 +3,10 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
-import { loadMediaManifest } from "./src/build/load-media.ts";
 import { parseChangelog } from "./src/build/markdown.ts";
 import { renderFragments } from "./src/build/render.ts";
 import { normalizeBase, normalizeSiteUrl, renderTemplate } from "./src/build/template.ts";
-import { escapeHtml } from "./src/lib/format.ts";
-import { MediaLibrary } from "./src/lib/media.ts";
+import { escapeHtml, formatDate } from "./src/lib/format.ts";
 import { APP_VERSION, DOCS_REF } from "./src/lib/site.ts";
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -39,9 +37,14 @@ function changelogFragments(): Record<string, string> {
   const path = join(root, "content", "CHANGELOG.md");
   if (!existsSync(path)) return { "changelog-toc": "", changelog: "<p>No changelog yet.</p>" };
   const sections = parseChangelog(readFileSync(path, "utf8"));
-  const toc = sections.map((s) => `<li><a href="#${s.id}">${escapeHtml(s.title)}</a></li>`).join("");
-  const body = sections
-    .map((s) => `<section class="release-notes" aria-labelledby="${s.id}"><h2 id="${s.id}" class="release-title">${escapeHtml(s.title)}</h2>${s.html}</section>`)
+  // "0.4.0 — 2026-12-22" → the version as heading, the day in words below it.
+  const parts = sections.map((s) => {
+    const [version = s.title, day] = s.title.split(" — ");
+    return { ...s, version, day: day ? formatDate(`${day}T12:00:00Z`) : "" };
+  });
+  const toc = parts.map((s) => `<li><a href="#${s.id}">${escapeHtml(s.version)}</a></li>`).join("");
+  const body = parts
+    .map((s) => `<section class="release-notes" aria-labelledby="${s.id}"><h2 id="${s.id}">${escapeHtml(s.version)}</h2><p class="release-day">${escapeHtml(s.day)}</p>${s.html}</section>`)
     .join("\n");
   return { "changelog-toc": `<ol class="toc-list">${toc}</ol>`, changelog: body };
 }
@@ -56,7 +59,7 @@ function aetherPages(): Plugin {
   return {
     name: "aether-pages",
     configureServer(server) {
-      const watched = [join(root, "partials"), join(root, "content"), join(root, "public", "media"), join(root, "src", "content")];
+      const watched = [join(root, "partials"), join(root, "content"), join(root, "src", "content")];
       server.watcher.add(watched);
       const reload = (file: string) => {
         if (watched.some((w) => file.startsWith(w))) server.ws.send({ type: "full-reload" });
@@ -92,13 +95,12 @@ function aetherPages(): Plugin {
       order: "post",
       handler(html, ctx) {
         const pagePath = pagePathFromUrl(ctx.path);
-        const media = new MediaLibrary(loadMediaManifest(join(root, "public", "media")));
-        const fragments = { ...renderFragments({ base, media }), ...changelogFragments() };
+        const fragments = { ...renderFragments({ base }), ...changelogFragments() };
         let out = renderTemplate(html, { base, siteUrl, pagePath, version: APP_VERSION, fragments, partials: readPartials() });
 
         // Preload the one font file every page needs above the fold.
         if (ctx.bundle) {
-          const font = Object.values(ctx.bundle).find((chunk) => chunk.type === "asset" && /ibm-plex-sans-latin-wght-normal.*\.woff2$/.test(chunk.fileName));
+          const font = Object.values(ctx.bundle).find((chunk) => chunk.type === "asset" && /inter-latin-opsz-normal.*\.woff2$/.test(chunk.fileName));
           if (font) {
             out = out.replace("</title>", `</title>\n    <link rel="preload" href="${base}${font.fileName}" as="font" type="font/woff2" crossorigin>`);
           }
@@ -137,7 +139,7 @@ export default defineConfig({
   server: {
     host: "127.0.0.1",
     port: 5180,
-    watch: { ignored: ["**/trailer/**", "**/dist/**"] },
+    watch: { ignored: ["**/dist/**"] },
   },
   preview: { host: "127.0.0.1", port: 4180 },
   build: {

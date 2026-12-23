@@ -19,7 +19,7 @@ describe("buildCtaModel", () => {
     const m = model(ok, mac);
     expect(m).toMatchObject({ status: "ready", direct: true, label: "Download for macOS", version: "0.2.0" });
     expect(m.href).toMatch(/AETHER-OS_0\.2\.0_universal\.dmg$/);
-    expect(m.meta).toBe("v0.2.0 · Apple Silicon + Intel · .dmg · 31.4 MB — September 23, 2026");
+    expect(m.meta).toBe("v0.2.0 · Apple Silicon + Intel · .dmg · 31.4 MB · September 23, 2026");
     expect(model(ok, win).href).toMatch(/_x64-setup\.exe$/);
     expect(model(ok, linux).href).toMatch(/\.AppImage$/);
   });
@@ -38,8 +38,8 @@ describe("buildCtaModel", () => {
 
   it("is honest before the first release and still leads somewhere useful", () => {
     const m = model({ status: "none" }, mac);
-    expect(m).toMatchObject({ status: "preparing", direct: false, label: "Get AETHER-OS for macOS", href: "/download/#status" });
-    expect(m.meta).toMatch(/being prepared/);
+    expect(m).toMatchObject({ status: "preparing", direct: false, label: "Get AETHER for macOS", href: "/download/#status" });
+    expect(m.meta).toMatch(/no installer yet/);
   });
 
   it("falls back to GitHub when the API cannot answer", () => {
@@ -55,11 +55,11 @@ describe("buildCtaModel", () => {
   it("offers phones the link to send to a computer instead of a file", () => {
     const m = model(ok, { os: "ios", arch: "arm64", mobile: true });
     expect(m).toMatchObject({ status: "mobile", direct: false, href: PAGE, label: "Copy the download link", installer: null });
-    expect(m.meta).toBe("v0.2.0 is available for desktop — macOS, Windows and Linux. Send yourself the link and install it on your computer.");
+    expect(m.meta).toBe("v0.2.0 is for macOS, Windows and Linux. Send yourself the link and install it on your computer.");
     for (const result of [null, { status: "none" }, { status: "offline" }] as (ReleaseResult | null)[]) {
       const android = model(result, { os: "android", arch: "unknown", mobile: true });
       expect(android).toMatchObject({ status: "mobile", direct: false, href: PAGE });
-      expect(android.meta).toMatch(/^AETHER-OS is available for desktop/);
+      expect(android.meta).toMatch(/^AETHER is for macOS/);
     }
   });
 

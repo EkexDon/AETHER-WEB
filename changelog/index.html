@@ -2,12 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <title>Changelog — AETHER-OS</title>
-    <meta name="description" content="Every notable change to AETHER-OS, version by version: design system, launcher, note history, note tasks, plugins, encrypted sync, export and more.">
-    <meta property="og:title" content="AETHER-OS changelog">
-    <meta property="og:description" content="Every notable change to AETHER-OS, version by version.">
-    <meta name="twitter:title" content="AETHER-OS changelog">
-    <meta name="twitter:description" content="Every notable change to AETHER-OS, version by version.">
+    <title>What changed in AETHER</title>
+    <meta name="description" content="Every version of AETHER with its changes, newest first.">
+    <meta property="og:title" content="What changed in AETHER">
+    <meta property="og:description" content="Every version of AETHER with its changes, newest first.">
+    <meta name="twitter:title" content="What changed in AETHER">
+    <meta name="twitter:description" content="Every version of AETHER with its changes, newest first.">
     <!--@include:head-->
     <script type="module" src="/src/pages/changelog.ts"></script>
   </head>
@@ -15,24 +15,20 @@
     <!--@include:nav-->
 
     <main id="main">
-      <div class="container guide-layout changelog-layout">
+      <div class="container page-head">
+        <h1>What changed</h1>
+        <p class="lede">Every version with its changes, newest first. The app shows the same list after an update.</p>
+      </div>
+      <div class="container guide-layout">
         <nav class="guide-toc" aria-label="Versions">
-          <p class="toc-title">Versions</p>
           <!--@fragment:changelog-toc-->
-          <p class="fine toc-foot">The same notes appear in the app's “What's new” dialog after an update.</p>
         </nav>
-        <div class="guide-body prose">
-          <header class="changelog-head">
-            <p class="eyebrow">Changelog</p>
-            <h1 class="h-display">What changed, and when.</h1>
-            <p class="lede">Kept in the <a href="{{docs}}CHANGELOG.md" rel="noopener">repository</a> in Keep a Changelog format; versions follow semantic versioning.</p>
-          </header>
+        <div class="guide-body">
           <!--@fragment:changelog-->
         </div>
       </div>
     </main>
 
     <!--@include:footer-->
-    <!--@include:palette-->
   </body>
 </html>

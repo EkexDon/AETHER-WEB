@@ -1,13 +1,21 @@
 {
-  "name": "AETHER-OS",
-  "short_name": "AETHER-OS",
-  "description": "A local-first personal operating system for notes, code and AI.",
+  "name": "AETHER",
+  "short_name": "AETHER",
+  "description": "Notes, calendar, code editor, terminal and files in one desktop app.",
   "start_url": ".",
   "display": "browser",
-  "background_color": "#131312",
-  "theme_color": "#131312",
+  "background_color": "#F8F8F6",
+  "theme_color": "#F8F8F6",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }

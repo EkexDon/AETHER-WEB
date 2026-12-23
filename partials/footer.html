@@ -1,33 +1,24 @@
-<footer class="footer">
+<footer class="footer night" data-night>
       <div class="container footer-grid">
-        <div class="footer-brand">
-          <a class="brand" href="{{base}}" aria-label="AETHER-OS home"><!--@include:brand--><span class="brand-name">AETHER-OS</span></a>
-          <p>A local-first personal operating system for your thoughts, your projects and your AI. Version {{version}}.</p>
-          <p class="footer-stack">Tauri 2 · Rust · React · TypeScript</p>
-        </div>
-        <nav class="footer-col" aria-label="Product">
-          <h2 class="footer-title">Product</h2>
-          <a href="{{base}}#inside">Features</a>
+        <p>One window for lectures, code and deadlines.</p>
+        <nav aria-label="Product">
           <a href="{{base}}download/">Download</a>
-          <a href="{{base}}download/#source">Build from source</a>
           <a href="{{base}}changelog/">Changelog</a>
+          <a href="{{base}}download/#source">Build from source</a>
         </nav>
-        <nav class="footer-col" aria-label="Documentation">
-          <h2 class="footer-title">Docs</h2>
-          <a href="{{docs}}docs/TUTORIAL.md" rel="noopener">Tutorial</a>
-          <a href="{{docs}}docs/PLUGIN-API.md" rel="noopener">Plugin API</a>
+        <nav aria-label="Documentation">
+          <a href="{{docs}}docs/TUTORIAL.md" rel="noopener">Guide</a>
+          <a href="{{docs}}docs/PLUGIN-API.md" rel="noopener">Plugins</a>
           <a href="{{docs}}ARCHITECTURE.md" rel="noopener">Architecture</a>
-          <a href="{{docs}}docs/features/sync.md" rel="noopener">Sync threat model</a>
         </nav>
-        <nav class="footer-col" aria-label="Project">
-          <h2 class="footer-title">Project</h2>
+        <nav aria-label="Project">
           <a href="https://github.com/EkexDon/AETHER-OS" rel="noopener">Source on GitHub</a>
-          <a href="https://github.com/EkexDon/AETHER-OS/releases" rel="noopener">Releases</a>
-          <a href="https://github.com/EkexDon/AETHER-OS/issues" rel="noopener">Report an issue</a>
+          <a href="https://github.com/EkexDon/AETHER-OS/releases" rel="noopener">All versions</a>
+          <a href="https://github.com/EkexDon/AETHER-OS/issues" rel="noopener">Report a problem</a>
         </nav>
       </div>
-      <div class="container footer-bottom">
-        <p>No telemetry, on this site or in the app. This page asks GitHub for the latest release and nothing else.</p>
-        <p><a href="#main" class="link-quiet">Back to top ↑</a></p>
+      <div class="container footer-note">
+        <p>This page asks GitHub which version is the latest. It sets no cookies and loads nothing else from other servers.</p>
       </div>
+      <p class="footer-name" aria-hidden="true">AETHER</p>
     </footer>

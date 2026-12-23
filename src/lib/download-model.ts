@@ -45,13 +45,13 @@ export function buildCtaModel({ result, platform, downloadPage, now = Date.now()
   if (platform.mobile || platform.os === "ios" || platform.os === "android") {
     // Phones get no file. The button copies the download page's link (the UI
     // adds "Email it to yourself" and the system share sheet next to it).
-    const released = result?.status === "ok" ? `v${result.release.version} is` : "AETHER-OS is";
+    const released = result?.status === "ok" ? `v${result.release.version} is` : "AETHER is";
     return {
       ...base,
       status: "mobile",
       label: "Copy the download link",
       href: downloadPage,
-      meta: `${released} available for desktop — macOS, Windows and Linux. Send yourself the link and install it on your computer.`,
+      meta: `${released} for macOS, Windows and Linux. Send yourself the link and install it on your computer.`,
       version: result?.status === "ok" ? result.release.version : null,
     };
   }
@@ -60,7 +60,7 @@ export function buildCtaModel({ result, platform, downloadPage, now = Date.now()
     return {
       ...base,
       status: "loading",
-      label: target ? `Download for ${target}` : "Download AETHER-OS",
+      label: target ? `Download for ${target}` : "Download AETHER",
       href: downloadPage,
       meta: "Checking the latest release…",
     };
@@ -71,9 +71,9 @@ export function buildCtaModel({ result, platform, downloadPage, now = Date.now()
       return {
         ...base,
         status: "preparing",
-        label: target ? `Get AETHER-OS for ${target}` : "Get AETHER-OS",
+        label: target ? `Get AETHER for ${target}` : "Get AETHER",
         href: `${downloadPage}#status`,
-        meta: "First public build is being prepared — build from source today.",
+        meta: "There is no installer yet. You can build it from source.",
       };
     case "rate-limited":
     case "offline":
@@ -87,7 +87,7 @@ export function buildCtaModel({ result, platform, downloadPage, now = Date.now()
       return {
         ...base,
         status: "unreachable",
-        label: target ? `Download for ${target}` : "Download AETHER-OS",
+        label: target ? `Download for ${target}` : "Download AETHER",
         href: `${RELEASES_URL}/latest`,
         meta: `Opens the latest release on GitHub. ${why}`,
       };
@@ -105,7 +105,7 @@ export function buildCtaModel({ result, platform, downloadPage, now = Date.now()
           label: "See all downloads",
           href: downloadPage,
           meta: target
-            ? `v${version} has no ${target} build for this computer — see every platform, or build from source.`
+            ? `v${version} has no ${target} installer for this computer. See the others, or build it from source.`
             : `v${version} is available for macOS, Windows and Linux.`,
         };
       }
@@ -125,7 +125,7 @@ export function buildCtaModel({ result, platform, downloadPage, now = Date.now()
         label: `Download for ${target ?? "your computer"}`,
         href: primary.url,
         direct: true,
-        meta: metaParts.join(" · ") + (date ? ` — ${date}` : ""),
+        meta: metaParts.join(" · ") + (date ? ` · ${date}` : ""),
         alt,
         installer: primary,
         version,
@@ -140,13 +140,13 @@ export function firstLaunchHint(installer: Installer): { title: string; body: st
     case "macos":
       return {
         title: "Opening it the first time",
-        body: "Drag AETHER-OS into Applications. The build is not notarized yet, so macOS blocks the first launch: open System Settings → Privacy & Security and click Open Anyway (on macOS 14 and earlier, Control-click the app and choose Open).",
+        body: "Drag AETHER-OS into Applications. The build is not signed with a paid certificate, so macOS blocks the first launch: open System Settings → Privacy & Security and click Open Anyway (on macOS 14 and earlier, Control-click the app and choose Open).",
         anchor: "macos",
       };
     case "windows":
       return {
         title: "Running the installer",
-        body: "The installer is not signed with a paid code-signing certificate yet, so SmartScreen may say “Windows protected your PC”. Click More info, then Run anyway. WebView2 is installed automatically if it is missing.",
+        body: "The installer is not signed with a paid certificate, so SmartScreen may say “Windows protected your PC”. Click More info, then Run anyway. WebView2 is installed automatically if it is missing.",
         anchor: "windows",
       };
     case "linux":
