@@ -7,7 +7,7 @@
   --ink: #0d0d0f;
   --soft: #55554f;
   --line: #dcdcd6;
-  /* Slate blue, used for the hours, links and focus. */
+  /* Slate blue: links, focus and what an answer is. */
   --accent: #3f5b73;
 
   --font: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -34,6 +34,19 @@
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+/* Pages change into each other without a flash. */
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 html {
@@ -415,15 +428,24 @@ pre {
 
 /* ── Foot ────────────────────────────────────────────────────── */
 .footer {
-  padding: 40px 0 48px;
+  overflow: hidden;
+  padding: 40px 0 0;
   border-top: 1px solid var(--line);
   font-size: 0.9375rem;
 }
 
 .footer-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
   gap: 32px 24px;
+}
+
+.footer-grid > p {
+  max-width: 16em;
+  font-size: 1.1875rem;
+  font-weight: 540;
+  line-height: 1.25;
+  letter-spacing: -0.026em;
 }
 
 .footer nav {
@@ -443,9 +465,23 @@ pre {
 }
 
 .footer-note {
-  margin-top: 48px;
+  margin-top: 56px;
   color: var(--soft);
   font-size: 0.875rem;
+}
+
+/* The name, as wide as the window. */
+.footer-name {
+  margin: clamp(40px, 6vw, 96px) 0 0;
+  padding-bottom: 0.09em;
+  font-size: 24.2vw;
+  font-weight: 600;
+  line-height: 0.76;
+  letter-spacing: -0.024em;
+  text-align: center;
+  text-indent: -0.024em;
+  white-space: nowrap;
+  user-select: none;
 }
 
 @media (max-width: 700px) {
@@ -453,7 +489,7 @@ pre {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .footer .wordmark {
+  .footer-grid > p {
     grid-column: 1 / -1;
   }
 

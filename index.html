@@ -45,64 +45,166 @@
               <div class="dl-after" data-dl-after hidden role="status"></div>
             </div>
           </div>
-          <figure class="plate hero-plate">
-            <!--@fragment:hero-->
-            <figcaption>Two views side by side: the notes for exercise 4, and its code.</figcaption>
-          </figure>
+        </div>
+        <!--@fragment:film-day-->
+      </section>
+
+      <section class="block side" id="tour" aria-labelledby="side-title">
+        <div class="container">
+          <div class="head">
+            <h2 id="side-title">Notes on the left, code on the right</h2>
+            <p>One exercise can keep a PDF, an editor, a terminal, a calendar and a browser full of tabs open. In AETHER, any two views share the window, and the others are one key away.</p>
+          </div>
+          <div class="plate"><!--@fragment:side--></div>
         </div>
       </section>
 
-      <section class="day" id="day" aria-labelledby="day-title">
+      <section class="block" id="notes" aria-labelledby="notes-title">
         <div class="container">
-          <h2 id="day-title">What a Tuesday looks like</h2>
-          <!--@fragment:day-->
+          <div class="head">
+            <h2 id="notes-title">Notes that are just files</h2>
+            <p>You write with headings, formulas and pictures. What is saved is plain text in a folder that belongs to you. Any editor can open it, today and in twenty years.</p>
+          </div>
+          <!--@fragment:film-note-->
+          <div class="pair">
+            <div>
+              <h3>The same note on your disk</h3>
+              <p class="path">Notes/Algorithms/Heaps.md</p>
+              <!--@fragment:note-file-->
+            </div>
+            <!--@fragment:note-facts-->
+          </div>
         </div>
       </section>
 
       <div class="night" data-night>
-        <section class="day" aria-label="The evening">
+        <section class="block" id="code" aria-labelledby="code-title">
           <div class="container">
-            <!--@fragment:evening-->
-          </div>
-        </section>
-
-        <section class="boundary" id="privacy" aria-labelledby="privacy-title">
-          <div class="container">
-            <h2 id="privacy-title">Where your data goes</h2>
-            <!--@fragment:boundary-->
+            <div class="head">
+              <h2 id="code-title">Write it, run it, push it</h2>
+              <p>The editor, a real terminal and Git belong to the same project. A file runs with one key, in the shell you already use.</p>
+            </div>
+            <!--@fragment:film-code-->
+            <div class="beside">
+              <!--@fragment:project-facts-->
+              <!--@fragment:film-project-->
+            </div>
           </div>
         </section>
       </div>
 
-      <section class="index" id="contents" aria-labelledby="contents-title">
+      <section class="block" id="plan" aria-labelledby="plan-title">
         <div class="container">
-          <h2 id="contents-title">Everything in it</h2>
+          <div class="head">
+            <h2 id="plan-title">Write a task the way you would say it</h2>
+            <p>The date and the priority are read from your sentence, in English or German. This field runs the same code as the app.</p>
+          </div>
+          <!--@fragment:task-line-->
+          <div class="beside is-turned">
+            <!--@fragment:film-planner-->
+            <div class="note">
+              <h3>One list for everything open</h3>
+              <p>A task from a project board and a checkbox at the end of a lecture note stand in the same list, next to the events of the day. Tick the checkbox here, and it is ticked in the note as well.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="block is-ruled" id="assistant" aria-labelledby="assistant-title">
+        <div class="container">
+          <div class="head">
+            <h2 id="assistant-title">An assistant that asks first</h2>
+            <p>It knows your notes, tasks and projects, runs on your own computer, and touches nothing important without your yes. If you do not want it, it stays off.</p>
+          </div>
+          <div class="beside">
+            <!--@fragment:assistant-->
+            <!--@fragment:film-agent-->
+          </div>
+        </div>
+      </section>
+
+      <section class="block is-ruled" id="learn" aria-labelledby="learn-title">
+        <div class="container">
+          <div class="head">
+            <h2 id="learn-title">Your lecture notes ask you back</h2>
+            <p>Write a question and its answer into any note, with two colons between them. AETHER asks again shortly before you would forget it.</p>
+          </div>
+          <div class="beside is-turned">
+            <!--@fragment:film-study-->
+            <div class="note">
+              <h3>How a card looks in a note</h3>
+              <pre class="file"><code>What is on top of a min-heap? :: The smallest item.</code></pre>
+              <p>The cards stay in your notes, next to what they are about. When each one comes back is calculated with FSRS, a published method.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="night" data-night>
+        <section class="block" id="history" aria-labelledby="history-title">
+          <div class="container">
+            <div class="head">
+              <h2 id="history-title">Every save can be brought back</h2>
+              <p>AETHER keeps each version of a note in a Git repository inside your folder. Drag the line to go through the life of this chapter.</p>
+            </div>
+            <!--@fragment:versions-->
+          </div>
+        </section>
+      </div>
+
+      <section class="block" id="contents" aria-labelledby="contents-title">
+        <div class="container">
+          <div class="head">
+            <h2 id="contents-title">Seven places, one key each</h2>
+          </div>
           <!--@fragment:places-->
         </div>
       </section>
 
-      <section class="get" id="get" aria-labelledby="get-title">
-        <div class="container get-grid">
-          <div>
-            <h2 id="get-title">Download</h2>
-            <div class="dl" data-download data-context="band">
-              <a class="btn btn-primary" href="{{base}}download/" data-dl-button>
-                <svg class="btn-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="M3 8h10m0 0-4-4m4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span data-dl-label>Download AETHER</span>
-              </a>
-              <p class="dl-meta" data-dl-meta>For macOS 12, Windows 10 and Linux.</p>
-              <p class="dl-alt" data-dl-alt hidden></p>
-              <div class="dl-after" data-dl-after hidden role="status"></div>
-            </div>
-          </div>
-          <dl class="rows get-rows">
-            <div><dt>macOS</dt><dd>Version 12 or later, Apple Silicon and Intel. <a href="{{base}}download/#macos">Install on macOS</a></dd></div>
-            <div><dt>Windows</dt><dd>Windows 10 or 11, 64-bit. <a href="{{base}}download/#windows">Install on Windows</a></dd></div>
-            <div><dt>Linux</dt><dd>AppImage, .deb and .rpm, 64-bit. <a href="{{base}}download/#linux">Install on Linux</a></dd></div>
-            <div><dt>First start</dt><dd>The app is not signed with a paid certificate, so macOS and Windows ask once whether you trust it. <a href="{{base}}download/#first-launch">What to click</a></dd></div>
-          </dl>
+      <section class="block is-ruled" id="privacy" aria-labelledby="privacy-title">
+        <div class="container split">
+          <h2 id="privacy-title">Where your data goes</h2>
+          <!--@fragment:boundary-->
         </div>
       </section>
+
+      <section class="block is-ruled" id="details" aria-labelledby="details-title">
+        <div class="container">
+          <h2 id="details-title">Small things you notice in the second week</h2>
+          <!--@fragment:details-->
+        </div>
+      </section>
+
+      <section class="block is-ruled" id="questions" aria-labelledby="questions-title">
+        <div class="container split">
+          <h2 id="questions-title">Questions</h2>
+          <div class="questions"><!--@fragment:questions--></div>
+        </div>
+      </section>
+
+      <div class="night" data-night>
+        <section class="block get" id="get" aria-labelledby="get-title">
+          <div class="container split">
+            <div>
+              <h2 id="get-title">Download</h2>
+              <div class="dl" data-download data-context="band">
+                <a class="btn btn-primary" href="{{base}}download/" data-dl-button>
+                  <svg class="btn-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="M3 8h10m0 0-4-4m4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span data-dl-label>Download AETHER</span>
+                </a>
+                <p class="dl-meta" data-dl-meta>For macOS 12, Windows 10 and Linux.</p>
+                <p class="dl-alt" data-dl-alt hidden></p>
+                <div class="dl-after" data-dl-after hidden role="status"></div>
+              </div>
+            </div>
+            <dl class="rows">
+              <div><dt>macOS</dt><dd>Version 12 or later, Apple Silicon and Intel. <a href="{{base}}download/#macos">Install on macOS</a></dd></div>
+              <div><dt>Windows</dt><dd>Windows 10 or 11, 64-bit. <a href="{{base}}download/#windows">Install on Windows</a></dd></div>
+              <div><dt>Linux</dt><dd>AppImage, .deb and .rpm, 64-bit. <a href="{{base}}download/#linux">Install on Linux</a></dd></div>
+            </dl>
+          </div>
+        </section>
+      </div>
     </main>
 
     <!--@include:footer-->

@@ -1,9 +1,23 @@
-/* Landing page: one day from top to bottom. The hour stays beside its
-   picture while you read; at eight in the evening the paper turns dark. */
+/* Landing page. Films carry it; everything else is type, lines and room.
+   Paper and anthracite take turns, each block has a layout of its own. */
+
+.container {
+  width: min(100% - 2 * var(--edge), 1360px);
+}
+
+h1 {
+  font-size: clamp(2.75rem, 0.8rem + 7.6vw, 8rem);
+}
+
+.block h2 {
+  font-size: clamp(2.125rem, 1.1rem + 4vw, 4.75rem);
+  line-height: 1;
+  letter-spacing: -0.046em;
+}
 
 /* ── Opening ─────────────────────────────────────────────────── */
 .hero {
-  padding: clamp(48px, 7vw, 104px) 0 clamp(72px, 10vw, 144px);
+  padding-top: clamp(40px, 6vw, 96px);
 }
 
 .hero h1 {
@@ -15,7 +29,7 @@
   grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
   gap: 32px 8.33%;
   align-items: start;
-  margin: clamp(28px, 3.4vw, 48px) 0 clamp(40px, 5vw, 72px);
+  margin: clamp(28px, 3.4vw, 52px) 0 clamp(40px, 4.4vw, 72px);
 }
 
 .lede {
@@ -25,189 +39,706 @@
   letter-spacing: -0.018em;
 }
 
-/* ── Plates: pictures of the app ─────────────────────────────── */
-.plate picture {
-  display: block;
+/* ── Films ───────────────────────────────────────────────────── */
+.film-frame {
+  position: relative;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
 }
 
-.plate figcaption {
-  margin-top: 12px;
+.film-frame picture,
+.film-frame img {
+  display: block;
+}
+
+.film-frame video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+
+.film-frame.is-running video {
+  opacity: 1;
+}
+
+.film-frame video:fullscreen {
+  object-fit: contain;
+}
+
+.film-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 32px;
+  margin-top: 14px;
   color: var(--soft);
   font-size: 0.875rem;
 }
 
-/* ── The day ─────────────────────────────────────────────────── */
-.day h2 {
-  margin-bottom: clamp(32px, 4vw, 56px);
+.film-bar p {
+  max-width: 44em;
 }
 
-.stop {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
-  gap: 0 24px;
-  padding: 22px 0 clamp(72px, 9vw, 128px);
-  border-top: 1px solid var(--line);
+.film-controls {
+  display: flex;
+  flex: none;
+  gap: 20px;
 }
 
-.stop-time {
-  position: sticky;
-  top: calc(var(--nav) + 20px);
-  align-self: start;
-  color: var(--accent);
-  font-size: clamp(2.5rem, 1.4rem + 3vw, 4.25rem);
-  font-weight: 420;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  letter-spacing: -0.055em;
+.film-controls[hidden] {
+  display: none;
 }
 
-.stop-body {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
-  gap: 0 24px;
-}
-
-.stop-body h3 {
-  max-width: 11em;
-}
-
-.stop-text {
-  max-width: 34em;
+.film-controls button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
   color: var(--soft);
+  font: inherit;
+  cursor: pointer;
 }
 
-.stop .plate {
-  grid-column: 1 / -1;
-  margin-top: clamp(28px, 3vw, 44px);
+.film-controls button:hover {
+  color: var(--ink);
 }
 
-.night .day {
-  padding-top: clamp(56px, 7vw, 96px);
+.film[data-state="playing"] [data-icon="play"],
+.film[data-state="paused"] [data-icon="pause"] {
+  display: none;
 }
 
-/* ── What leaves the computer, contents, download ────────────── */
-.boundary,
-.index,
-.get {
-  padding: clamp(64px, 8vw, 120px) 0;
+/* The day film opens to the full width while you scroll to it. */
+.film-day {
+  --inset: max(var(--edge), (min(100vw, 1920px) - 1360px) / 2);
 }
 
-.boundary {
+.film-day .film-frame {
+  width: calc(100% - 2 * var(--inset));
+  margin-inline: auto;
+}
+
+.film-day .film-bar {
+  align-items: start;
+  width: min(100% - 2 * var(--edge), 1360px);
+  margin-inline: auto;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 900px) {
+    .film-day {
+      overflow-x: clip;
+      view-timeline: --stage block;
+    }
+
+    /* Keeps the final size, so nothing below moves while the film grows. */
+    .film-day .film-stage {
+      width: 100%;
+      max-width: 1920px;
+      aspect-ratio: 16 / 9;
+      margin-inline: auto;
+      contain: layout;
+    }
+
+    /* Width, not scale: scaled pictures are soft on ordinary screens. */
+    .film-day .film-frame {
+      animation: open linear both;
+      animation-timeline: --stage;
+      animation-range: cover 22% cover 50%;
+    }
+
+    .film-day .film-bar {
+      animation: follow linear both;
+      animation-timeline: --stage;
+      animation-range: cover 22% cover 50%;
+    }
+  }
+}
+
+@keyframes open {
+  from {
+    width: calc(100% - 2 * var(--inset));
+  }
+  to {
+    width: 100%;
+    border-color: transparent;
+    border-radius: 0;
+  }
+}
+
+/* The bar keeps to the lower edge of the film while it grows. */
+@keyframes follow {
+  from {
+    transform: translateY(calc(min(100vw, 1920px) * -0.5625 + (min(100vw, 1920px) - 2 * var(--inset)) * 0.5625));
+  }
+  to {
+    transform: none;
+  }
+}
+
+.chapters {
+  display: grid;
+  flex: 1;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 8px;
+  max-width: 880px;
+}
+
+.chapters button {
+  width: 100%;
+  padding: 0 0 6px;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font: inherit;
+  font-size: 0.9375rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chapters button:hover,
+.chapters button[aria-current] {
+  color: var(--ink);
+}
+
+.chapter-line {
+  display: block;
+  height: 1px;
+  margin: 8px 0 10px;
+  background: var(--line);
+}
+
+.chapter-line > span {
+  display: block;
+  height: 2px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* ── Blocks ──────────────────────────────────────────────────── */
+.block {
+  padding: clamp(80px, 11vw, 176px) 0;
+}
+
+.block.is-ruled {
   padding-top: 0;
 }
 
-.boundary h2,
-.index h2 {
-  margin-bottom: clamp(32px, 4vw, 56px);
+.block.is-ruled > .container::before {
+  content: "";
+  display: block;
+  grid-column: 1 / -1;
+  height: 1px;
+  margin-bottom: clamp(48px, 5.5vw, 88px);
+  background: var(--line);
 }
 
-.places {
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: 20px 8.33%;
+  align-items: end;
+  margin-bottom: clamp(36px, 4.6vw, 72px);
+}
+
+.head p {
+  max-width: 34em;
+  padding-bottom: 0.4em;
+  color: var(--soft);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.plate {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.block .rows > div {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+}
+
+/* A film and what belongs beside it. */
+.beside {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 48px 5%;
+  align-items: start;
+  margin-top: clamp(56px, 7vw, 112px);
+}
+
+.head + .beside {
+  margin-top: 0;
+}
+
+.beside.is-turned {
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+}
+
+.beside .rows > div {
+  grid-template-columns: 1fr;
+  gap: 4px;
+  padding: 18px 0 20px;
+}
+
+.note {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.note p {
+  margin-top: 12px;
+  color: var(--soft);
+}
+
+/* The note as a file, beside the facts. */
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 48px 5%;
+  align-items: start;
+  margin-top: clamp(56px, 7vw, 112px);
+}
+
+.pair .rows > div {
+  grid-template-columns: 1fr;
+  gap: 4px;
+  padding: 18px 0 20px;
+}
+
+.path {
+  margin-top: 6px;
+  color: var(--soft);
+  font-family: var(--mono);
+  font-size: 0.875rem;
+}
+
+.file {
+  overflow-x: auto;
+  margin-top: 18px;
+  padding: clamp(18px, 2vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+.file code {
+  font-size: inherit;
+  white-space: pre-wrap;
+}
+
+/* ── Try: a task ─────────────────────────────────────────────── */
+.task-line label {
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+.task-line input {
+  display: block;
   width: 100%;
-  border-collapse: collapse;
+  padding: 0.12em 0 0.2em;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: clamp(1.625rem, 0.9rem + 3.5vw, 4rem);
+  font-weight: 460;
+  letter-spacing: -0.042em;
+  caret-color: var(--accent);
 }
 
-.places thead th {
-  padding: 0 0 12px;
+.task-line input:focus-visible {
+  outline: none;
+  border-bottom-color: var(--accent);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.task-result {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 4fr) minmax(0, 2fr);
+  gap: 24px;
+  min-height: 5.6em;
+  padding: 20px 0;
+}
+
+.task-result dt {
   color: var(--soft);
   font-size: 0.875rem;
-  font-weight: 420;
-  text-align: left;
 }
 
-.places tbody :is(th, td) {
-  padding: 18px 24px 18px 0;
+.task-result dd {
+  color: var(--accent);
+  font-size: clamp(1.125rem, 0.95rem + 0.8vw, 1.625rem);
+  font-weight: 520;
+  line-height: 1.25;
+  letter-spacing: -0.026em;
+  overflow-wrap: anywhere;
+}
+
+.task-examples {
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+.task-examples button {
+  margin: 0 18px 0 6px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.task-examples button:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
+/* ── Try: versions ───────────────────────────────────────────── */
+.version-text {
+  padding-top: clamp(24px, 3vw, 44px);
   border-top: 1px solid var(--line);
-  text-align: left;
-  vertical-align: baseline;
 }
 
-.places tbody tr:last-child :is(th, td) {
-  border-bottom: 1px solid var(--line);
-}
-
-.places tbody th {
-  width: 25%;
-  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
-  font-weight: 560;
+.version p {
+  max-width: 34em;
+  font-size: clamp(1.25rem, 0.9rem + 1.7vw, 2.25rem);
+  font-weight: 440;
+  line-height: 1.34;
   letter-spacing: -0.028em;
 }
 
-.places tbody td:nth-child(2) {
+.version p + p {
+  margin-top: 0.8em;
+}
+
+.version ins {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.version del {
+  color: #77776f;
+  text-decoration-thickness: 1px;
+}
+
+.version-control {
+  margin-top: clamp(32px, 4vw, 56px);
+}
+
+.version-control label {
+  display: block;
   color: var(--soft);
 }
 
-.places :is(th, td):last-child {
-  width: 1%;
-  padding-right: 0;
-  text-align: right;
-  white-space: nowrap;
+.version-control label span,
+.version-control output {
+  color: var(--ink);
 }
 
-.get {
+.version-control input {
+  --part: 1;
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: grab;
+}
+
+.version-control input:active {
+  cursor: grabbing;
+}
+
+.version-control input::-webkit-slider-runnable-track {
+  height: 1px;
+  background: linear-gradient(to right, var(--ink) calc(var(--part) * 100%), var(--line) 0);
+}
+
+.version-control input::-moz-range-track {
+  height: 1px;
+  background: linear-gradient(to right, var(--ink) calc(var(--part) * 100%), var(--line) 0);
+}
+
+.version-control input::-webkit-slider-thumb {
+  width: 9px;
+  height: 31px;
+  margin-top: -15px;
+  appearance: none;
+  border: 0;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.version-control input::-moz-range-thumb {
+  width: 9px;
+  height: 31px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+/* ── The seven places ────────────────────────────────────────── */
+.places {
+  position: relative;
+}
+
+.places > li {
   border-top: 1px solid var(--line);
 }
 
-.get-grid {
+.places > li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.places button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  padding: 16px 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font: inherit;
+  font-size: clamp(1.375rem, 1.1rem + 0.9vw, 1.875rem);
+  font-weight: 540;
+  letter-spacing: -0.034em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.places button:hover,
+.places .is-open button {
+  color: var(--ink);
+}
+
+.place {
+  display: none;
+}
+
+.is-open > .place {
+  display: block;
+}
+
+.place p {
+  padding-bottom: 20px;
+  color: var(--soft);
+}
+
+.place-picture {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+@media (min-width: 901px) {
+  .places {
+    width: 27%;
+    /* Room for the picture, which stands beside the list. */
+    min-height: calc(min(100vw - 2 * var(--edge), 1360px) * 0.68 * 0.5953);
+  }
+
+  .place-picture {
+    position: absolute;
+    top: 0;
+    left: calc(100% / 0.27 * 0.32);
+    width: calc(100% / 0.27 * 0.68);
+  }
+}
+
+/* ── Privacy, details, questions, download ───────────────────── */
+.split {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-  gap: 48px 8.33%;
+  gap: 40px 8.33%;
+  align-items: start;
+}
+
+.block .split h2,
+#details h2 {
+  font-size: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);
+}
+
+#details h2 {
+  margin-bottom: clamp(36px, 4.4vw, 64px);
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 32px;
+}
+
+.details > div {
+  padding: 18px 0 44px;
+  border-top: 1px solid var(--line);
+}
+
+.details dt {
+  font-weight: 560;
+}
+
+.details dd {
+  max-width: 28em;
+  margin-top: 4px;
+  color: var(--soft);
+}
+
+.question {
+  border-top: 1px solid var(--line);
+}
+
+.question:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.question summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 18px 0;
+  font-size: 1.1875rem;
+  font-weight: 540;
+  letter-spacing: -0.022em;
+  list-style: none;
+  cursor: pointer;
+}
+
+.question summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A plus that turns into a minus. */
+.question summary::after {
+  content: "";
+  flex: none;
+  width: 13px;
+  height: 13px;
+  background: linear-gradient(currentColor, currentColor) 50% / 13px 1px no-repeat, linear-gradient(currentColor, currentColor) 50% / 1px 13px no-repeat;
+}
+
+.question[open] summary::after {
+  background: linear-gradient(currentColor, currentColor) 50% / 13px 1px no-repeat;
+}
+
+.question summary:hover {
+  color: var(--accent);
+}
+
+.question p {
+  max-width: 40em;
+  padding-bottom: 24px;
+  color: var(--soft);
 }
 
 .get h2 {
-  margin-bottom: 28px;
+  margin-bottom: 32px;
 }
 
+/* ── Smaller screens ─────────────────────────────────────────── */
 @media (max-width: 900px) {
   .hero-row,
-  .get-grid,
-  .stop,
-  .stop-body {
+  .head,
+  .beside,
+  .beside.is-turned,
+  .pair,
+  .split {
     grid-template-columns: 1fr;
   }
 
-  .stop-time {
-    position: static;
-    margin-bottom: 18px;
+  .head p {
+    padding-bottom: 0;
   }
 
-  .stop-body h3 {
-    max-width: none;
-    margin-bottom: 8px;
+  .beside > .film {
+    order: -1;
+  }
+
+  .details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .place-picture {
+    margin-bottom: 24px;
+  }
+
+  .film-day .film-bar {
+    flex-wrap: wrap;
+  }
+
+  .chapters {
+    flex-basis: 100%;
   }
 }
 
 @media (max-width: 700px) {
-  .places thead {
-    display: none;
-  }
-
-  .places tbody tr {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 2px 16px;
-    padding: 16px 0;
-    border-top: 1px solid var(--line);
-  }
-
-  .places tbody tr:last-child {
-    border-bottom: 1px solid var(--line);
-  }
-
-  .places tbody :is(th, td) {
-    width: auto !important;
-    padding: 0;
-    border: 0 !important;
-  }
-
-  .places tbody td:nth-child(2) {
-    grid-area: 2 / 1 / auto / -1;
-  }
-
   .hero .btn {
     width: 100%;
+  }
+
+  .film-frame,
+  .film-day .film-frame {
+    width: auto;
+    margin-inline: calc(-1 * var(--edge));
+    border-inline: 0;
+    border-radius: 0;
+  }
+
+  .film-day .film-frame {
+    margin-inline: 0;
+  }
+
+  .film-bar {
+    flex-wrap: wrap;
+  }
+
+  .chapters button {
+    font-size: 0.8125rem;
+  }
+
+  .block .rows > div {
+    grid-template-columns: 1fr;
+  }
+
+  .task-result {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .task-examples button {
+    display: block;
+    margin: 4px 0;
+    text-align: left;
+  }
+
+  .details {
+    grid-template-columns: 1fr;
+  }
+
+  .details > div {
+    padding-bottom: 28px;
   }
 }

@@ -145,9 +145,30 @@ h=rd("history.ts").replace("01-Projects/Masterarbeit.md","Thesis/Chapter 2.md").
 wr("history.ts",h)
 r=rd("remote.ts").replace('"aether-demo-app"','"pathviz"').replace("demo/aether-demo-app","demo/pathviz")
 r=re.sub(r"issues: \[item\(31.*?\n",'issues: [item(12, "Show the way on the map", "jonas", 1), item(9, "Accept a file with stations", "lena", 4), item(7, "Explain the heap in the README", "mara", 12)],\n',r)
-r=re.sub(r"pulls: \[item\(33.*?\n",'pulls: [item(14, "Draw the network as SVG", "mara", 0.2, { review: "REVIEW_REQUIRED" }), item(11, "Bus lines", "demo", 3, { draft: true })],\n',r)
+r=re.sub(r"pulls: \[item\(33.*?\n",'pulls: [item(14, "Draw the network as SVG", "mara", 0.2, { review: "REVIEW_REQUIRED" }), item(11, "Bus lines", "you", 3, { draft: true })],\n',r)
 wr("remote.ts",r)
 t=rd("terminal.ts")
-out=subprocess.run(["python3","main.py"],cwd=P,capture_output=True,text=True).stdout.splitlines()
-t=t.replace('    case "python3":\n','    case "python3":\n      if (rest[0] === "main.py") return nl('+json.dumps(out)+');\n    // eslint-disable-next-line no-fallthrough\n',1).replace("demo@aether","you@laptop")
+# What main.py really prints, for every station it can start from.
+cities=sorted({c for c in re.findall(r'"([A-Z][a-z]+)"',f["network.py"])})
+def travel(city):
+    code=f["main.py"].replace('START = "Stuttgart"',f'START = "{city}"')
+    return subprocess.run([sys.executable,"-c",code],cwd=P,capture_output=True,text=True,check=True).stdout.splitlines()
+printed=json.dumps({c:travel(c) for c in cities})
+t=t.replace('    case "python3":\n','    case "python3":\n      if (rest[0] === "main.py") {\n        const start = /START = "(\\w+)"/.exec(readFile(resolve(session, "main.py")) ?? "")?.[1] ?? "";\n        return nl(('+printed+' as Record<string, string[]>)[start] ?? ["KeyError"]);\n      }\n    // eslint-disable-next-line no-fallthrough\n',1)
+t=t.replace("demo@aether","you@laptop")
+t=t.replace("`\\x1b[90mAETHER mock shell — type \\x1b[1mhelp\\x1b[22m for commands.\\x1b[0m\\r\\n${prompt(session)}`","prompt(session)")
+assert "AETHER mock shell — type" not in t
 wr("terminal.ts",t)
+# The assistant answers one question about the project, and asks before it runs something.
+a=rd("ai.ts"); i=a.index("  const german = GERMAN_HINT.test(prompt);\n  const top = context")
+a=a[:i]+"""  if (/tests/i.test(prompt)) {
+    const action = { action: "run_command", command: "python -m pytest -q", cwd: `${MOCK_PROJECTS_ROOT}/pathviz` };
+    return `I can run them for you in **pathviz**. The last change was in \\`dijkstra.py\\`: ways that are already too long are skipped.\\n\\n\\`\\`\\`action\\n${JSON.stringify(action)}\\n\\`\\`\\``;
+  }
+"""+a[i:]
+i=a.index("  const german = GERMAN_HINT.test(prompt);\n  const results"); 
+a=a[:i]+"""  if (/tests/i.test(prompt)) return "All tests pass, also the one with two ways of different length. You can push.";
+"""+a[i:]
+wr("ai.ts",a)
+n=rd("intel.ts"); n=n.replace('    case "pwd":\n','    case "python":\n      return { stdout: ".                                                    [100%]\\n1 passed in 0.02s\\n", stderr: "", exit: 0 };\n    case "pwd":\n',1)
+wr("intel.ts",n)

@@ -2,10 +2,11 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { DAY, EVENING, PICTURES, PLACES } from "../content/data.ts";
+import { CHAPTERS, DAY_LENGTH, FILM_SIZE, FILMS, PHONE_FILM_SIZE, PICTURES, PLACES, VERSIONS } from "../content/data.ts";
 import { APP_VERSION } from "../lib/site.ts";
 import { parseChangelog, renderInline, renderMarkdown, slugify } from "./markdown.ts";
 import { kbd, renderFragments } from "./render.ts";
+import { diffWords, versionHtml } from "./versions.ts";
 import { normalizeBase, pageKey, renderTemplate } from "./template.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -83,17 +84,40 @@ describe("render", () => {
     }
   });
 
-  it("shows every hour with a described picture, in order", () => {
-    const hours = [...DAY, ...EVENING];
-    expect(hours.map((h) => h.time)).toEqual(hours.map((h) => h.time).sort());
-    for (const hour of hours) {
-      const html = `${fragments.day}${fragments.evening}`;
-      expect(html).toContain(`<time datetime="${hour.time}">`);
-      expect(hour.alt.length).toBeGreaterThan(30);
+  it("has every film in both cuts and both formats, with its still pictures", () => {
+    for (const id of Object.keys(FILMS)) {
+      for (const [cut, widths] of [["", FILM_SIZE.widths], ["-phone", PHONE_FILM_SIZE.widths]] as const) {
+        const files = [`${id}${cut}.webm`, `${id}${cut}.mp4`, ...widths.map((w) => `${id}${cut}-${w}.webp`)];
+        for (const file of files) expect(existsSync(join(root, "public", "films", file)), file).toBe(true);
+      }
+      expect(FILMS[id as keyof typeof FILMS].length, `description of ${id}`).toBeGreaterThan(40);
     }
-    expect(fragments.day).toContain('media="(max-width: 700px)"');
-    expect(fragments.hero).toContain('fetchpriority="high"');
-    expect(fragments.places?.match(/<th scope="row">/g)).toHaveLength(PLACES.length);
+  });
+
+  it("shows every film once and never starts one by itself in the HTML", () => {
+    const all = Object.values(fragments).join("");
+    for (const id of Object.keys(FILMS)) expect(all.split(`data-film="/b/films/${id}"`), id).toHaveLength(2);
+    expect(all).not.toMatch(/<video|autoplay/);
+    const times = CHAPTERS.map((c) => c.at);
+    expect(times).toEqual([...times].sort((a, b) => a - b));
+    expect(DAY_LENGTH).toBeGreaterThan(times[times.length - 1] ?? 0);
+  });
+
+  it("opens the first of the places and describes each picture", () => {
+    expect(fragments.places?.match(/data-place="/g)).toHaveLength(PLACES.length);
+    expect(fragments.places?.match(/aria-expanded="true"/g)).toHaveLength(1);
+    for (const place of PLACES) expect(place.alt.length).toBeGreaterThan(20);
+  });
+
+  it("marks what changed between two versions", () => {
+    expect(diffWords("a b c", "a x c")).toEqual([
+      { kind: "same", words: ["a"] },
+      { kind: "added", words: ["x"] },
+      { kind: "removed", words: ["b"] },
+      { kind: "same", words: ["c"] },
+    ]);
+    expect(versionHtml(["One <two>."], ["One <two>. Three."])).toBe("<p>One &lt;two&gt;. <ins>Three.</ins></p>");
+    expect(fragments.versions?.match(/data-version="/g)).toHaveLength(VERSIONS.length);
   });
 
   it("renders key caps", () => {

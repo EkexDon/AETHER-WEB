@@ -1,16 +1,18 @@
-/** The bar at the top: a line once scrolled, dark over the evening, a menu on small screens. */
+/** The bar at the top: a line once scrolled, dark over the dark blocks, a menu on small screens. */
 
 export function initNav(): void {
   const nav = document.querySelector<HTMLElement>("[data-nav]");
   if (!nav) return;
-  const night = document.querySelector<HTMLElement>("[data-night]");
+  const nights = [...document.querySelectorAll<HTMLElement>("[data-night]")];
 
   const onScroll = () => {
     nav.classList.toggle("is-scrolled", window.scrollY > 8);
-    if (!night) return;
-    const { top, bottom } = night.getBoundingClientRect();
     const middle = nav.offsetHeight / 2;
-    nav.classList.toggle("night", top <= middle && bottom > middle);
+    const dark = nights.some((night) => {
+      const { top, bottom } = night.getBoundingClientRect();
+      return top <= middle && bottom > middle;
+    });
+    nav.classList.toggle("night", dark);
   };
   onScroll();
   window.addEventListener("scroll", onScroll, { passive: true });

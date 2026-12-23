@@ -1,15 +1,21 @@
 #!/usr/bin/env bash
-# Takes all pictures of the app anew: scripts/pictures/make.sh <AETHER-OS checkout>
+# Takes all pictures and films of the app anew:
+#
+#   scripts/pictures/make.sh <AETHER-OS checkout> [pictures|films]
+#
 # The checkout needs its packages (npm ci); it is copied, not changed. Playwright
 # needs a browser: `npx playwright install chromium`, or CHROMIUM=<path of one>.
+# Pictures take a minute; films need ffmpeg (with libx264 and libsvtav1) and
+# about half an hour, because every frame is taken and drawn by itself.
 set -euo pipefail
 app=$(cd "${1:?path of the AETHER-OS checkout}" && pwd)
+what=${2:-all}
 here=$(cd "$(dirname "$0")" && pwd)
 work=$(mktemp -d)
 server=
 trap '[ -n "$server" ] && kill "$server"; rm -rf "$work"' EXIT
 
-mkdir -p "$work/app/src-tauri/src/engine/export" "$work/raw"
+mkdir -p "$work/app/src-tauri/src/engine/export"
 cp -r "$app"/{src,plugins,index.html,package.json,vite.config.ts,tsconfig.json,CHANGELOG.md} "$work/app/"
 cp -r "$app/src-tauri/src/engine/export/templates" "$work/app/src-tauri/src/engine/export/"
 ln -s "$app/node_modules" "$work/app/node_modules"
@@ -21,8 +27,22 @@ export NODE_PATH="$work/node_modules"
 server=$!
 sleep 4
 
-node "$here/shoot.cjs" "$work/raw" planner note code project &
-node "$here/shoot.cjs" "$work/raw" hero study history &
-wait %2; wait %3
-node "$here/shoot.cjs" "$work/raw" phone planner note project study
-node "$here/encode.cjs" "$work/raw"
+if [ "$what" != films ]; then
+  node "$here/shoot.cjs" "$work/raw" hero today notes calendar
+  node "$here/shoot.cjs" "$work/raw" code files web system
+  node "$here/encode.cjs" "$work/raw"
+fi
+
+if [ "$what" != pictures ]; then
+  scenes=(planner note code project study history agent study:light code:dark project:dark)
+  mkdir -p "$work/scenes"
+  for scene in "${scenes[@]}"; do
+    node "$here/film.cjs" "$work/scenes" "$scene"
+    # The history is only filmed wide; phones get a closer look at that.
+    [ "$scene" = history ] || node "$here/film.cjs" "$work/scenes" "$scene@phone"
+  done
+  node "$here/render-films.cjs" "$work/scenes" "$work/films" note planner agent study-light code-dark project-dark
+  # Prints where the scenes start: enter that as CHAPTERS in src/content/data.ts.
+  node "$here/day-film.cjs" "$work/scenes" "$work/films"
+  node "$here/publish-films.cjs" "$work/films"
+fi
