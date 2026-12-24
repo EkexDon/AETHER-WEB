@@ -142,8 +142,8 @@ export const PLACES: { name: string; shortcut: string; text: string; picture: Pi
 export const BOUNDARY: Row[] = [
   { term: "Notes", text: "In a folder you choose, as Markdown files." },
   { term: "Tasks, calendar, chats", text: "In the app’s own folder on your computer." },
-  { term: "Assistant", text: "Runs on your computer with Ollama, or with a cloud model if you enter your own OpenRouter key. It can stay off." },
-  { term: "GitHub", text: "Is asked when you clone, pull or push, open a project’s page, or look for an update." },
+  { term: "Assistant", text: "Runs on your computer with Ollama, or with Claude or another cloud model if you enter your own API key. It can stay off." },
+  { term: "GitHub", text: "Is asked when you clone, pull or push, open a project’s page, or look for or load an update." },
   { term: "Sync", text: "Encrypted before it reaches the shared folder you pick, for example in iCloud Drive or Dropbox." },
   { term: "Usage data", text: "None. There is no account and no tracking, in the app and on this page." },
 ];
@@ -166,6 +166,8 @@ export const QUESTIONS: { question: string; answer: string }[] = [
   { question: "Do I need the AI?", answer: "No. Notes, calendar, code and files work without it. If you want it, the app suggests a model that fits your computer’s memory and downloads it." },
   { question: "What happens to my notes if I stop using it?", answer: "They stay where they are. They are Markdown files in your folder, and any text editor opens them." },
   { question: "Why does my computer warn me at the first start?", answer: "The app is not signed with a paid certificate from Apple or Microsoft, so both ask once whether you trust it. The download page shows what to click and how to check the file." },
+  { question: "Can I use Claude in it?", answer: "Yes, with your own API key from Anthropic. The notes a question needs are then sent there, and Anthropic bills the use. A claude.ai plan does not cover it." },
+  { question: "How do I get a new version?", answer: "On Windows, on the Mac and with the Linux AppImage, press “Update now” in the settings. The app loads the new version, checks it and restarts. That works from version 0.5.0 on." },
   { question: "Is there an app for my phone?", answer: "No. AETHER runs on macOS, Windows and Linux." },
   { question: "Can I use it on two computers?", answer: "Yes. Choose a folder that both can reach, such as one in iCloud Drive, Dropbox or on a USB stick. Everything in it is encrypted with your passphrase. If you change a note on both sides, you see the two versions next to each other." },
   { question: "Can I read the source?", answer: "Yes, all of it is on GitHub, and you can build the app yourself. It does not have an open-source license yet." },

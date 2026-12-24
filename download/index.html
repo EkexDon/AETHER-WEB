@@ -91,7 +91,7 @@
                 </li>
               </ol>
               <ul class="fine os-guide-note os-guide-list">
-                <li>macOS remembers the decision for this copy of the app. A new version you download is quarantined again, so after each update you allow it once more.</li>
+                <li>macOS remembers the decision for this copy of the app. A new version you download in the browser is quarantined again, so you allow it once more. An update from inside the app is not.</li>
                 <li><strong>“AETHER-OS is damaged and can't be opened”?</strong> The quarantine flag is stuck: run the <code>xattr -cr</code> command above, then open it again.</li>
                 <li>When you open notes or a project in <em>Documents</em>, <em>Desktop</em> or <em>Downloads</em>, macOS asks once whether the app may look into that folder.</li>
               </ul>
@@ -214,7 +214,7 @@ npm run app                               # tauri dev: Vite + the Rust shell</co
 
           <section class="guide-section" id="uninstall" aria-labelledby="uninstall-title">
             <h2 id="uninstall-title">Update and uninstall</h2>
-            <p class="guide-intro" id="update"><strong>Update:</strong> Settings → Updates looks for a newer version and links to it. Install it over the old one; on macOS, drag it into Applications and choose <em>Replace</em>. Your notes and settings stay.</p>
+            <p class="guide-intro" id="update"><strong>Update:</strong> Settings → About &amp; Updates looks for a newer version. From 0.5.0 on, <em>Update now</em> loads and checks it, and <em>Restart to finish</em> installs it. Coming from an older version, or with a .deb or .rpm package, download the new file and install it over the old one; on macOS, drag it into Applications and choose <em>Replace</em>. Your notes and settings stay.</p>
             <p class="guide-intro"><strong>Uninstall:</strong> your notes are never touched. Settings, tasks, calendar and chats stay in the app’s own folders until you delete them:</p>
             <dl class="req-table">
               <div><dt>macOS</dt><dd>Quit AETHER-OS and move <code>/Applications/AETHER-OS.app</code> to the Trash. Data: <code>~/Library/Application Support/com.ekin.aetheros</code>, <code>~/Library/WebKit/com.ekin.aetheros</code> and <code>~/Library/Caches/com.ekin.aetheros</code>.</dd></div>
