@@ -129,6 +129,21 @@ class Camera {
     this.pointer.down = 0;
   }
 
+  /** Scroll what `target` lies in by `far` points, or to its end. */
+  async scroll(target, far = Infinity, ms = 1300) {
+    const way = await target.evaluateHandle((el) => {
+      let box = el;
+      while (box.parentElement && box.scrollHeight <= box.clientHeight + 4) box = box.parentElement;
+      return { box, from: box.scrollTop, room: box.scrollHeight - box.clientHeight - box.scrollTop };
+    });
+    const steps = Math.round((ms / 1000) * FPS);
+    for (let i = 1; i <= steps; i++) {
+      await way.evaluate(({ box, from, room }, [part, by]) => { box.scrollTop = from + Math.min(room, by ?? room) * part; }, [ease(i / steps), Number.isFinite(far) ? far : null]);
+      await this.tick();
+      await this.shoot();
+    }
+  }
+
   /** Type like a person: fifteen to twenty letters a second. The pointer goes, as it does on a Mac. */
   async type(text) {
     this.pointer.down = -1;
@@ -285,28 +300,48 @@ const scenes = {
   },
   async agent(film, theme) {
     const { browser, page } = await open({ hour: theme === 'dark' ? 22 : 16.6, theme });
-    await project(page);
+    await area(page, 'Notes');
+    await page.locator('.note-recent button', { hasText: 'Heaps' }).first().click();
+    await page.waitForTimeout(1400);
+    await hideSidebar(page);
     await page.keyboard.press('Control+KeyJ');
     await page.waitForTimeout(1200);
+    await page.addStyleTag({ content: `.ProseMirror{padding-bottom:200px!important}${upright() ? '.editor-toolbar{display:none!important}' : ''}` });
+    const answered = async (c) => { for (let i = 0; i < 90 && (await page.locator('.agent-answer[aria-busy]').count()); i++) await c.hold(100); };
     const c = film(page);
-    c.look([640, 360, 1280], [992, 360, 560]);
-    await c.start(VIEW, upright() ? 300 : 700, 600);
+    await c.start(VIEW, upright() ? 120 : 560, 560);
     await c.hold(700);
-    c.look([900, 430, 760], [992, 380, 560]);
-    await c.click(page.locator('textarea:visible').last());
-    await c.type('Do the tests still pass?');
+    const box = page.getByLabel('Message the agent');
+    // Down to the edge while typing, up to it for the answers.
+    c.look([880, 720, 800]);
+    await c.click(box);
+    await c.type('Make flashcards from this note');
     await c.hold(300);
     await c.press('Enter');
-    c.look([900, 330, 760], [992, 330, 560]);
-    await c.hold(1100);
-    // Be there before the question comes up.
-    c.look([640, 360, 1040], [640, 360, 560]);
-    await c.hold(1900);
-    c.look([640, 360, 860], [640, 360, 560]);
+    c.look([860, 0, 880]);
+    await c.hold(600);
+    await answered(c);
+    await c.hold(1300);
+    // The cards are at the end of the note.
+    c.look([640, 360, 1280]);
+    await c.point(page.locator('.ProseMirror'), 700, upright() ? { x: 0.55, y: 0.3 } : { x: 0.62, y: 0.35 });
+    await c.scroll(page.locator('.ProseMirror'));
     await c.hold(1700);
-    await c.click(page.getByRole('dialog').getByRole('button', { name: /Approve|Allow|Run/ }).first());
-    c.look([900, 330, 760], [992, 330, 560]);
-    await c.hold(3600);
+    c.look([880, 720, 800]);
+    await c.click(box, { ms: 700 });
+    await c.type('And do the tests still pass?');
+    await c.hold(250);
+    await c.press('Enter');
+    c.look([880, 0, 880]);
+    await c.hold(500);
+    for (let i = 0; i < 60 && !(await page.locator('.agent-approval').count()); i++) await c.hold(100);
+    await c.hold(1500);
+    await c.click(page.locator('.agent-approval').getByRole('button', { name: 'Run', exact: true }));
+    await c.hold(400);
+    await answered(c);
+    await c.hold(800);
+    c.look([640, 360, 1280]);
+    await c.hold(2000);
     return { browser, c };
   },
   async study(film, theme = 'dark') {

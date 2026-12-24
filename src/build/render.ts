@@ -142,7 +142,7 @@ export function renderFragments(ctx: RenderContext): Record<string, string> {
     "project-facts": rows(PROJECT_FACTS),
     "task-line": taskLine(),
     "film-planner": film(ctx, "planner", { sizes: part, caption: "Tasks from boards and checkboxes from notes stand in one list, next to the calendar." }),
-    "film-agent": film(ctx, "agent", { sizes: part, caption: "It shows the exact command and waits." }),
+    "film-agent": film(ctx, "agent", { sizes: part, caption: "It adds the flashcards right away. Before the command, it waits." }),
     assistant: rows(ASSISTANT),
     "film-study": film(ctx, "study-light", { sizes: part, caption: "The time on each button says when the card comes back." }),
     versions: versions(),
