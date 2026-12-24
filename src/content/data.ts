@@ -1,6 +1,6 @@
 /**
  * The words, pictures and films of the landing page. Every sentence describes
- * AETHER-OS 0.4 as it is in the repository (README, docs/TUTORIAL.md,
+ * AETHER-OS 0.6 as it is in the repository (README, docs/TUTORIAL.md,
  * docs/features/*.md, CHANGELOG.md): no plans, no promises.
  */
 
@@ -40,7 +40,7 @@ export const FILMS = {
   "code-dark": "The starting city in a Python file is changed, the program runs and prints new travel times in the terminal",
   "project-dark": "Two commits are pushed from the page of a project, then a to-do is ticked off",
   planner: "A task is typed as “Hand in exercise 5 friday 6pm” and appears under its day",
-  agent: "The assistant is asked whether the tests pass, wants to run a command, waits for approval and answers",
+  agent: "The assistant adds flashcards to a lecture note, then wants to run the tests of a project, waits for a yes and answers",
   "study-light": "A flashcard shows its question, then its answer, and is rated; the next card follows",
 } as const;
 
@@ -89,11 +89,12 @@ export const PROJECT_FACTS: Row[] = [
   { term: "Share", text: "Commit, switch branches, pull and push without leaving the window." },
 ];
 
-/** What the assistant does by itself and what it asks for. */
+/** What the assistant does by itself, what it asks for, and what it keeps in mind. */
 export const ASSISTANT: Row[] = [
-  { term: "Does right away", text: "Look things up, write a note, add a task or an event." },
-  { term: "Asks first", text: "Move a note, commit in a project, change an event." },
-  { term: "Asks with a warning", text: "Run a command, delete a note or an event." },
+  { term: "Does right away", text: "Look things up, write in a note, make flashcards, plan tasks and events. Each change can be undone." },
+  { term: "Asks first", text: "Run a command, delete, move or upload something, look into your files or your clipboard." },
+  { term: "Remembers", text: "Who is who, and how you want your answers. You can read, change and delete all of it." },
+  { term: "Repeats", text: "“Every weekday at 8, tell me what is due.” It does so while the app is open, and the result waits on Today." },
 ];
 
 /** Example lines for the to-do field. */
@@ -142,7 +143,7 @@ export const PLACES: { name: string; shortcut: string; text: string; picture: Pi
 export const BOUNDARY: Row[] = [
   { term: "Notes", text: "In a folder you choose, as Markdown files." },
   { term: "Tasks, calendar, chats", text: "In the app’s own folder on your computer." },
-  { term: "Assistant", text: "Runs on your computer with Ollama, or with Claude or another cloud model if you enter your own API key. It can stay off." },
+  { term: "Assistant", text: "Runs on your computer with Ollama, or with Claude or another cloud model if you enter your own API key. Before it looks into your files or clipboard, it asks and says where that goes. It can stay off." },
   { term: "GitHub", text: "Is asked when you clone, pull or push, open a project’s page, or look for or load an update." },
   { term: "Sync", text: "Encrypted before it reaches the shared folder you pick, for example in iCloud Drive or Dropbox." },
   { term: "Usage data", text: "None. There is no account and no tracking, in the app and on this page." },
@@ -167,6 +168,7 @@ export const QUESTIONS: { question: string; answer: string }[] = [
   { question: "What happens to my notes if I stop using it?", answer: "They stay where they are. They are Markdown files in your folder, and any text editor opens them." },
   { question: "Why does my computer warn me at the first start?", answer: "The app is not signed with a paid certificate from Apple or Microsoft, so both ask once whether you trust it. The download page shows what to click and how to check the file." },
   { question: "Can I use Claude in it?", answer: "Yes, with your own API key from Anthropic. The notes a question needs are then sent there, and Anthropic bills the use. A claude.ai plan does not cover it." },
+  { question: "How good is the assistant?", answer: "That depends on the model behind it. A small one on your computer answers questions and does single steps. For work in several steps, take one with about 7 billion parameters or more, or Claude. You see every step it takes." },
   { question: "How do I get a new version?", answer: "On Windows, on the Mac and with the Linux AppImage, press “Update now” in the settings. The app loads the new version, checks it and restarts. That works from version 0.5.0 on." },
   { question: "Is there an app for my phone?", answer: "No. AETHER runs on macOS, Windows and Linux." },
   { question: "Can I use it on two computers?", answer: "Yes. Choose a folder that both can reach, such as one in iCloud Drive, Dropbox or on a USB stick. Everything in it is encrypted with your passphrase. If you change a note on both sides, you see the two versions next to each other." },

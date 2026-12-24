@@ -1,11 +1,11 @@
-// Copies the films into public/films, with their still pictures in two sizes:
+// Copies the films into public/films, with their still pictures in two sizes.
+// Films that are not in the folder stay as they are:
 //   node publish-films.cjs <out of render-films.cjs>
 const sharp = require('sharp');
 const fs = require('fs');
 const path = require('path');
 const IN = process.argv[2];
 const OUT = path.join(__dirname, '../../public/films');
-fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 (async () => {
   for (const file of fs.readdirSync(IN)) {

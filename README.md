@@ -75,6 +75,7 @@ Everything shows the real interface, taken from the app's browser preview with a
 ```sh
 scripts/pictures/make.sh ../AETHER-OS pictures    # a minute
 scripts/pictures/make.sh ../AETHER-OS films       # about half an hour, needs ffmpeg
+scripts/pictures/make.sh ../AETHER-OS films agent # only this one, a few minutes
 ```
 
 The script copies the checkout, puts `demo-world.py` into the copy and never changes the app itself.

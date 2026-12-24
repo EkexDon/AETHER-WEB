@@ -160,15 +160,33 @@ t=t.replace("`\\x1b[90mAETHER mock shell — type \\x1b[1mhelp\\x1b[22m for comm
 assert "AETHER mock shell — type" not in t
 wr("terminal.ts",t)
 # The assistant answers one question about the project, and asks before it runs something.
-a=rd("ai.ts"); i=a.index("  const german = GERMAN_HINT.test(prompt);\n  const top = context")
-a=a[:i]+"""  if (/tests/i.test(prompt)) {
-    const action = { action: "run_command", command: "python -m pytest -q", cwd: `${MOCK_PROJECTS_ROOT}/pathviz` };
-    return `I can run them for you in **pathviz**. The last change was in \\`dijkstra.py\\`: ways that are already too long are skipped.\\n\\n\\`\\`\\`action\\n${JSON.stringify(action)}\\n\\`\\`\\``;
-  }
-"""+a[i:]
-i=a.index("  const german = GERMAN_HINT.test(prompt);\n  const results"); 
-a=a[:i]+"""  if (/tests/i.test(prompt)) return "All tests pass, also the one with two ways of different length. You can push.";
-"""+a[i:]
-wr("ai.ts",a)
+# What the assistant answers in the film. The tools and their results are the app's own.
+a=rd("agent.ts"); m="const SCRIPTS: { when: RegExp; play: (scene: Scene) => Step | null }[] = [\n"
+assert a.count(m)==1
+a=a.replace(m,m+r"""  {
+    when: /flashcards/i,
+    play: (scene) => {
+      const note = meantNote(scene);
+      if (!note) return null;
+      if (scene.step > 0) return { say: "They are in the note. The first ones come up in **Study** today." };
+      const cards = [
+        { front: "What is on top of a min-heap?", back: "The smallest item." },
+        { front: "How long does inserting an item take?", back: "Logarithmic time: it moves up one path at most." },
+        { front: "Where are the children of item i in the list?", back: "At 2i + 1 and 2i + 2." },
+      ];
+      return { say: "", calls: [{ action: "make_flashcards", path: note.path, cards }] };
+    },
+  },
+  {
+    when: /tests/i,
+    play: ({ step }) =>
+      step > 0
+        ? { say: "Yes, they pass. You can push." }
+        : { say: "I run them in **pathviz**.", calls: [{ action: "run_command", command: "python -m pytest -q", cwd: `${MOCK_PROJECTS_ROOT}/pathviz` }] },
+  },
+""")
+if "MOCK_PROJECTS_ROOT" not in a.split("const SCRIPTS")[0]:
+    a=a.replace('import { mockVault } from "./vaultStore";\n','import { mockVault } from "./vaultStore";\nimport { MOCK_PROJECTS_ROOT } from "./fixtures/workspace";\n',1)
+wr("agent.ts",a)
 n=rd("intel.ts"); n=n.replace('    case "pwd":\n','    case "python":\n      return { stdout: ".                                                    [100%]\\n1 passed in 0.02s\\n", stderr: "", exit: 0 };\n    case "pwd":\n',1)
 wr("intel.ts",n)
